@@ -1,4 +1,5 @@
-import { Injectable, signal, computed, OnDestroy } from '@angular/core';
+import { Injectable, signal, computed, OnDestroy, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { supabase } from './supabaseClient';
 
@@ -44,22 +45,34 @@ export interface ResumenEsperaFuncionAdmin {
   providedIn: 'root',
 })
 export class ListaEsperaService implements OnDestroy {
+  private router = inject(Router);
+
+  // 🔹 Duración del turno en segundos (ej. 30 para pruebas rápidas, 15 * 60 = 900 en producción)
+  duracionTurnoSegundos = signal<number>(60);
+
   // 🔹 Turno actualmente notificado para el usuario logueado
   turnoNotificado = signal<EntradaListaEspera | null>(null);
-  tiempoRestanteTexto = signal<string>('15:00');
+  tiempoRestanteTexto = signal<string>('00:30');
   tieneTurnoNotificado = computed<boolean>(() => {
     const turno = this.turnoNotificado();
     return !!turno && turno.estado === 'notificado' && !!turno.expira_en;
   });
 
+  // 🔹 Aviso / toast en pantalla cuando el turno cambia a 'notificado'
+  avisoTurnoNotificado = signal<EntradaListaEspera | null>(null);
+  private ultimoIdNotificadoAvisado: string | null = null;
+
   private timerId?: ReturnType<typeof setInterval>;
+  private usuarioCanalSub?: { unsubscribe: () => void };
 
   constructor() {
     void this.sincronizarTurnoNotificado();
+    void this.iniciarEscuchaUsuario();
   }
 
   ngOnDestroy(): void {
     this.detenerTimer();
+    this.detenerEscuchaUsuario();
   }
 
   async sincronizarTurnoNotificado(): Promise<EntradaListaEspera | null> {
@@ -92,7 +105,9 @@ export class ListaEsperaService implements OnDestroy {
   setTurnoNotificado(entrada: EntradaListaEspera | null): void {
     if (!entrada || entrada.estado !== 'notificado' || !entrada.expira_en) {
       this.turnoNotificado.set(null);
-      this.tiempoRestanteTexto.set('15:00');
+      const minInicial = String(Math.floor(this.duracionTurnoSegundos() / 60)).padStart(2, '0');
+      const segInicial = String(this.duracionTurnoSegundos() % 60).padStart(2, '0');
+      this.tiempoRestanteTexto.set(`${minInicial}:${segInicial}`);
       this.detenerTimer();
       return;
     }
@@ -104,16 +119,37 @@ export class ListaEsperaService implements OnDestroy {
 
   private arrancarTimer(entrada: EntradaListaEspera): void {
     this.detenerTimer();
-    const expiraMs = new Date(entrada.expira_en!).getTime();
+
+    const baseMs = entrada.notificado_en
+      ? new Date(entrada.notificado_en).getTime()
+      : Date.now();
+
+    let expiraMs = baseMs + this.duracionTurnoSegundos() * 1000;
+    if (expiraMs <= Date.now()) {
+      expiraMs = Date.now() + this.duracionTurnoSegundos() * 1000;
+    }
 
     const tick = async () => {
       const diffMs = expiraMs - Date.now();
       if (diffMs <= 0) {
         this.tiempoRestanteTexto.set('00:00');
         this.detenerTimer();
-        // Caso 3: se venció el tiempo de 15 minutos sin compra -> pasa al siguiente en la fila
+
+        // Marcar turno vencido como 'expirado'
+        if (entrada.id) {
+          await supabase
+            .from('lista_espera_funciones')
+            .update({ estado: 'expirado' })
+            .eq('id', entrada.id)
+            .eq('estado', 'notificado');
+        }
+
+        // Caso 3: se venció el tiempo sin compra -> pasa al siguiente en la fila
         await this.notificarSiguienteEnFila(entrada.funcion_id);
         await this.sincronizarTurnoNotificado();
+
+        // Si estaba en selección de asientos, candybar o checkout, volver a /home
+        this.redirigirSiEstaEnFlujoCompra();
         return;
       }
 
@@ -133,6 +169,19 @@ export class ListaEsperaService implements OnDestroy {
     if (this.timerId) {
       clearInterval(this.timerId);
       this.timerId = undefined;
+    }
+  }
+
+  private redirigirSiEstaEnFlujoCompra(): void {
+    const urlActual = this.router.url || '';
+    const estaEnFlujoCompra =
+      urlActual.includes('/seleccionar-asientos') ||
+      urlActual.includes('/candybar') ||
+      urlActual.includes('/checkout');
+
+    if (estaEnFlujoCompra) {
+      this.cerrarAvisoTurnoNotificado();
+      void this.router.navigate(['/home']);
     }
   }
 
@@ -455,9 +504,6 @@ export class ListaEsperaService implements OnDestroy {
       };
     });
   }
-  // Dentro de ListaEsperaService
-  avisoTurnoNotificado = signal<EntradaListaEspera | null>(null);
-  private ultimoIdNotificadoAvisado: string | null = null;
 
   async solicitarPermisoNotificacionesPush(): Promise<NotificationPermission | 'unsupported'> {
     if (typeof window === 'undefined' || !('Notification' in window)) {
@@ -493,8 +539,6 @@ export class ListaEsperaService implements OnDestroy {
       }
     }
   }
-
-  private usuarioCanalSub?: { unsubscribe: () => void };
 
   async iniciarEscuchaUsuario(): Promise<void> {
     const { data: authData } = await supabase.auth.getUser();
