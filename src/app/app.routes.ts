@@ -227,6 +227,25 @@ export const routes: Routes = [
       ),
     canActivate: [adminGuard],
   },
+  // 🛠️ Admin - Lista de espera
+  {
+    path: 'admin-lista-espera',
+    loadComponent: () =>
+      import('./components/admin-lista-espera/admin-lista-espera').then(
+        (m) => m.AdminListaEsperaComponent,
+      ),
+    canActivate: [adminGuard],
+  },
+
+  // 👤 Cliente - Mis listas de espera
+  {
+    path: 'mis-listas-espera',
+    loadComponent: () =>
+      import('./components/mis-listas-espera/mis-listas-espera').then(
+        (m) => m.MisListasEsperaComponent,
+      ),
+    canActivate: [clienteGuard],
+  },
 
   // 🔄 Redirecciones
   { path: '', redirectTo: '/login', pathMatch: 'full' },

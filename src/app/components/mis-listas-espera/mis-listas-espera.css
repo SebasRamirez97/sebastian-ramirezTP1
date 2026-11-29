@@ -1,0 +1,74 @@
+.perfil-espera-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.lista-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.espera-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.espera-item.es-notificado {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin: 0.2rem 0;
+}
+
+.posicion-badge {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.aviso-turno {
+  font-size: 0.85rem;
+  color: #065f46;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+
+.espera-acciones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-comprar {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-cancelar {
+  background: #f3f4f6;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+.texto-vacio {
+  color: #6b7280;
+  margin: 0;
+}

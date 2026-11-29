@@ -1,0 +1,37 @@
+<div class="admin-espera-card">
+  <h3>📊 Personas en lista de espera por función</h3>
+
+  @if (cargando()) {
+    <p>Cargando resumen...</p>
+  } @else if (resumen().length === 0) {
+    <p class="texto-vacio">No hay usuarios en lista de espera en ninguna función.</p>
+  } @else {
+    <table class="tabla-espera">
+      <thead>
+        <tr>
+          <th>Película</th>
+          <th>Sala / Horario</th>
+          <th>En espera</th>
+          <th>Notificados (15m)</th>
+          <th>Total activos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of resumen(); track fila.funcion_id) {
+          <tr>
+            <td><strong>{{ fila.pelicula_nombre }}</strong></td>
+            <td>
+              {{ fila.sala_nombre }}
+              @if (fila.fecha_inicio) {
+                <span> · {{ fila.fecha_inicio | date: 'dd/MM HH:mm' }} hs</span>
+              }
+            </td>
+            <td>{{ fila.en_espera }}</td>
+            <td>{{ fila.notificados }}</td>
+            <td><strong>{{ fila.total_activos }}</strong></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

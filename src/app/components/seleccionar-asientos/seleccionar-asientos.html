@@ -4,6 +4,10 @@
     <button class="btn btn-secundario" (click)="volverAFunciones()">⬅ Volver a Funciones</button>
     <h2>🎟️ Selecciona tus Asientos</h2>
   </div>
+
+  <!-- Timer de 15 minutos si el usuario tiene turno notificado para esta función -->
+  <app-timer-lista-espera [funcionId]="funcionId()" />
+  
   <div *ngIf="enPreventaActiva()" class="alerta-preventa">
   🎟️ <strong>Preventa anticipada:</strong> los precios ya incluyen un recargo del
   <strong>{{ porcentajePreventa() }}%</strong> por compra anticipada antes del estreno.
@@ -48,7 +52,7 @@
           ➖
         </button>
         <span class="numero-cantidad">{{ cantidadPermitida() }}</span>
-        <button class="btn-cantidad" (click)="cambiarCantidad(1)">➕</button>
+        <button class="btn-cantidad" (click)="cambiarCantidad(20)">➕</button>
       </div>
     </div>
 

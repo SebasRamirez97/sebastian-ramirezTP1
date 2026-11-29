@@ -19,6 +19,9 @@
     </div>
   </div>
 
+  <!-- Timer de 15 minutos si el usuario tiene turno notificado para esta función -->
+  <app-timer-lista-espera [funcionId]="funcionIdActual()" />
+
   <!-- Contenedor de carga -->
   <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
     <p class="loading">Cargando productos y combos del Candy Bar...</p>

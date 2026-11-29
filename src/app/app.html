@@ -7,3 +7,26 @@
     <router-outlet></router-outlet>
   </main>
 </div>
+
+@if (listaEsperaService.avisoTurnoNotificado(); as aviso) {
+  <div class="toast-lista-espera">
+    <div class="toast-contenido">
+      <strong>🎟️ ¡Es tu turno en la lista de espera!</strong>
+      <p>
+        Se liberaron lugares. Tenés <strong>{{ listaEsperaService.tiempoRestanteTexto() }}</strong> para comprar.
+      </p>
+    </div>
+    <div class="toast-acciones">
+      <button type="button" class="btn-ir" (click)="irACompraListaEspera(aviso.funcion_id)">
+        Ir a comprar
+      </button>
+      <button
+        type="button"
+        class="btn-cerrar"
+        (click)="listaEsperaService.cerrarAvisoTurnoNotificado()"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+}

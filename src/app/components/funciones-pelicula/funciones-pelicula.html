@@ -55,13 +55,20 @@
           </div>
 
           <div class="funcion-accion">
-            <button
-              *appOcultarSiStaff="['empleado', 'admin']"
-              [routerLink]="['/seleccionar-asientos', funcion.id]"
-              class="btn-comprar"
-            >
-              Comprar Entradas
-            </button>
+            <ng-container *appOcultarSiStaff="['empleado', 'admin']">
+              <ng-container *ngIf="funcionEstaAgotada(funcion); else botonComprar">
+                <app-lista-espera-funcion [funcionId]="funcion.id" />
+              </ng-container>
+              <ng-template #botonComprar>
+                <button
+                  type="button"
+                  [routerLink]="['/seleccionar-asientos', funcion.id]"
+                  class="btn-comprar"
+                >
+                  Comprar Entradas ({{ asientosDisponibles(funcion) }} libres)
+                </button>
+              </ng-template>
+            </ng-container>
           </div>
         </div>
       </div>

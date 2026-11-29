@@ -16,11 +16,12 @@ import { Pelicula } from '../../models/pelicula.model';
 import { supabase } from '../../services/supabaseClient';
 import { ComponenteConAsientosPendientes } from '../../guards/liberar-asientos.guard';
 import { formatearFechaLocal, obtenerHoyLocal } from '../../utils/fechas.util';
+import { TimerListaEsperaComponent } from '../timer-lista-espera/timer-lista-espera';
 
 @Component({
   selector: 'app-seleccionar-asientos',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TimerListaEsperaComponent],
   templateUrl: './seleccionar-asientos.html',
   styleUrls: ['./seleccionar-asientos.css'],
 })
@@ -36,6 +37,7 @@ export class SeleccionarAsientosComponent
   funcionId = signal<string>('');
   funcion = signal<any>(null);
   pelicula = signal<Pelicula | null>(null);
+  
 
   filas = signal<string[]>([
     'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J-K',

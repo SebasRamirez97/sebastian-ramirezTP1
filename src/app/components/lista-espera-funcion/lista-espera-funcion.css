@@ -1,0 +1,42 @@
+.lista-espera-box {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.aviso-turno {
+  background: #e8f5e9;
+  padding: 0.9rem;
+  border-radius: 8px;
+}
+
+.contador {
+  font-size: 1rem;
+  margin: 0.5rem 0;
+}
+
+.btn-comprar,
+.btn-anotarse {
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-salir {
+  background: #eee;
+  color: #333;
+  border: 1px solid #ccc;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mensaje {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}

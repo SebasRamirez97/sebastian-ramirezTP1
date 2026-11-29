@@ -1,6 +1,9 @@
 <div class="checkout-container">
   <h2>Resumen de tu Compra</h2>
 
+  <!-- Timer de 15 minutos si el usuario tiene turno notificado para esta función -->
+  <app-timer-lista-espera [funcionId]="funcionId()" />
+
   <!-- Estado de carga con *ngIf / *ngElse -->
   <div *ngIf="cargando(); else contenidoCargado">
     <p>Cargando detalles...</p>
@@ -361,4 +364,4 @@
       </div>
     </div>
   </div>
-</div>
+</div> 

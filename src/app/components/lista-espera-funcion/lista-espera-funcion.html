@@ -1,0 +1,33 @@
+<div class="lista-espera-box">
+  @if (cargando()) {
+    <p>Consultando lista de espera...</p>
+  } @else if (entrada()?.estado === 'notificado') {
+    <div class="aviso-turno">
+      <h4>¡Se liberaron butacas para esta función!</h4>
+      <p>Tenés <strong>15 minutos</strong> para comprar tus entradas; si no, pasará al siguiente en la fila.</p>
+      <p class="contador">Tiempo restante: <strong>{{ listaEsperaService.tiempoRestanteTexto() }}</strong></p>
+      <button type="button" class="btn-comprar" (click)="irAComprar()">
+        Comprar entradas ahora
+      </button>
+    </div>
+  } @else if (entrada()?.estado === 'en_espera') {
+    <div class="aviso-espera">
+      <p>Estás en la lista de espera ({{ entrada()!.cantidad_asientos }} asiento/s).</p>
+      <p>Te avisaremos cuando se libere lugar y tendrás 15 minutos para comprar.</p>
+      <button type="button" class="btn-salir" (click)="salirDeEspera()">
+        Salir de la lista de espera
+      </button>
+    </div>
+  } @else {
+    <div class="aviso-agotado">
+      <p>Función agotada. Sumate a la lista de espera y te notificamos si se libera lugar.</p>
+      <button type="button" class="btn-anotarse" (click)="anotarse()">
+        Anotarme en lista de espera
+      </button>
+    </div>
+  }
+
+  @if (mensaje()) {
+    <p class="mensaje">{{ mensaje() }}</p>
+  }
+</div>

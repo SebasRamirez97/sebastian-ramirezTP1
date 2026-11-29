@@ -1,7 +1,8 @@
-import { Injectable,inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { supabase } from './supabaseClient'; // Ajusta la ruta a tu cliente de Supabase
 import { LogsService } from './logs.service';
 import { PeliculasService } from './peliculas';
+import { ListaEsperaService } from './lista-espera.service';
 
 @Injectable({
   providedIn: 'root',
@@ -9,6 +10,7 @@ import { PeliculasService } from './peliculas';
 export class EntradasService {
   private logsService = inject(LogsService);
   private peliculasService = inject(PeliculasService);
+  private listaEsperaService = inject(ListaEsperaService);
 
   /**
    * Genera un código aleatorio limpio de 7 letras mayúsculas
@@ -108,14 +110,99 @@ export class EntradasService {
   }
 
   /**
-   * Libera/Borra el asiento si el usuario lo deselecciona o cancela
+   * Libera/Borra el asiento si el usuario lo deselecciona o cancela,
+   * y notifica al primero en la lista de espera si corresponde.
    */
-  async liberarAsiento(entradaId: string): Promise<void> {
+  async liberarAsiento(entradaId: string, funcionId?: string): Promise<void> {
+    let fId = funcionId || '';
+
+    if (!fId) {
+      const { data: entradaActual } = await supabase
+        .from('entradas')
+        .select('funcion_id')
+        .eq('id', entradaId)
+        .maybeSingle();
+      fId = entradaActual?.funcion_id || '';
+    }
+
     const { error } = await supabase.from('entradas').delete().eq('id', entradaId);
 
     if (error) {
       throw new Error(`Error al liberar el asiento: ${error.message}`);
     }
+
+    if (fId) {
+      try {
+        await this.listaEsperaService.notificarSiguienteEnFila(fId);
+      } catch (err) {
+        console.error('Error al notificar lista de espera tras liberar asiento:', err);
+      }
+    }
+  }
+
+  /**
+   * Cancela una orden, libera sus asientos y notifica al siguiente en lista de espera
+   */
+  async cancelarOrden(
+    ordenId: string,
+    usuarioActual?: { id?: string | null; email?: string | null },
+  ): Promise<void> {
+    const { data: orden, error: errorOrden } = await supabase
+      .from('ordenes')
+      .select('id, codigo_retiro, estado')
+      .eq('id', ordenId)
+      .single();
+
+    if (errorOrden || !orden) {
+      throw new Error('No se encontró la orden a cancelar.');
+    }
+
+    const { data: entradasOrden } = await supabase
+      .from('entradas')
+      .select('id, funcion_id')
+      .eq('orden_id', ordenId);
+
+    const funcionesAfectadas = [
+      ...new Set((entradasOrden || []).map((e: any) => e.funcion_id).filter(Boolean)),
+    ];
+
+    if (entradasOrden && entradasOrden.length > 0) {
+      const idsEntradas = entradasOrden.map((e: any) => e.id);
+      const { error: errorDeleteEntradas } = await supabase
+        .from('entradas')
+        .delete()
+        .in('id', idsEntradas);
+
+      if (errorDeleteEntradas) {
+        throw new Error(`Error al liberar las entradas de la orden: ${errorDeleteEntradas.message}`);
+      }
+    }
+
+    const { error: errorUpdateOrden } = await supabase
+      .from('ordenes')
+      .update({ estado: 'cancelado' })
+      .eq('id', ordenId);
+
+    if (errorUpdateOrden) {
+      throw new Error(`Error al cancelar la orden: ${errorUpdateOrden.message}`);
+    }
+
+    for (const fId of funcionesAfectadas) {
+      try {
+        await this.listaEsperaService.notificarSiguienteEnFila(fId);
+      } catch (err) {
+        console.error(`Error al notificar lista de espera para función ${fId}:`, err);
+      }
+    }
+
+    await this.logsService.registrarLog({
+      accion: 'CANCELAR_ORDEN',
+      entidad: 'orden',
+      entidadId: orden.id,
+      detalle: `Canceló orden con código ${orden.codigo_retiro} y liberó sus asientos`,
+      usuarioId: usuarioActual?.id,
+      usuarioEmail: usuarioActual?.email,
+    });
   }
 
   private readonly FILAS_VIP = new Set(['R', 'S', 'T']);
@@ -209,6 +296,14 @@ export class EntradasService {
 
     if (errorEntradas) throw new Error(`Error al actualizar entradas: ${errorEntradas.message}`);
 
+    if (funcionId) {
+      try {
+        await this.listaEsperaService.procesarCompraCompleta(funcionId);
+      } catch (err) {
+        console.error('Error al actualizar lista de espera tras compra:', err);
+      }
+    }
+
     return codigoUnico;
   }
 
@@ -239,7 +334,13 @@ export class EntradasService {
 
     if (errorOrden) throw errorOrden;
 
+    const funcionesCompra = new Set<string>();
+
     if (asientos && asientos.length > 0) {
+      for (const a of asientos) {
+        if (a?.funcion_id) funcionesCompra.add(a.funcion_id);
+      }
+
       const idsAsientos = asientos.map((a) => a.id);
       const { error: errorAsientos } = await supabase
         .from('entradas')
@@ -266,6 +367,14 @@ export class EntradasService {
         .in('id', idsFisicosAreservar);
 
       if (errorReserva) throw errorReserva;
+    }
+
+    for (const fId of funcionesCompra) {
+      try {
+        await this.listaEsperaService.procesarCompraCompleta(fId);
+      } catch (err) {
+        console.error(`Error al actualizar lista de espera tras compra en función ${fId}:`, err);
+      }
     }
 
     return codigoRetiro;

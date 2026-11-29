@@ -4,16 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EntradasService } from '../../services/entradas.services';
 import { ProductosService } from '../../services/productos.service';
+import { ListaEsperaService } from '../../services/lista-espera.service';
 import { supabase } from '../../services/supabaseClient';
 import { PdfService } from '../../services/pdf.service';
 import { AdminCuponesService } from '../../services/admin-cupones.service';
 import { ComponenteConAsientosPendientes } from '../../guards/liberar-asientos.guard';
 import { formatearFechaLocal, obtenerHoyLocal } from '../../utils/fechas.util';
+import { TimerListaEsperaComponent } from '../timer-lista-espera/timer-lista-espera';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TimerListaEsperaComponent],
   templateUrl: './checkout.html',
   styleUrls: ['./checkout.css'],
 })
@@ -23,6 +25,7 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
   private location = inject(Location);
   private entradasService = inject(EntradasService);
   private productosService = inject(ProductosService);
+  private listaEsperaService = inject(ListaEsperaService);
   private pdfService = inject(PdfService);
   private adminCuponesService = inject(AdminCuponesService);
 
@@ -423,11 +426,6 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return this.aplicarRecargoPreventa(this.obtenerPrecioBaseAsientoPuntos(fila));
   }
 
-  /**
-   * Ordena los asientos dejando primero los Generales y al final los VIP.
-   * Así, si el usuario tiene 1 General + 1 VIP + 1 Combo con entrada,
-   * el combo cubre la entrada general y la VIP se cobra aparte.
-   */
   get asientosOrdenadosParaFacturacion(): any[] {
     const asientos = [...(this.misAsientos() || [])];
     return asientos.sort((a, b) => {
@@ -481,7 +479,6 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return Math.max(0, totalAsientos - this.entradasCubiertasPorCombos);
   }
 
-  // Diferencia unitaria entre entrada VIP y General (+100% de la general), con preventa si aplica
   get diferenciaVipPesos(): number {
     const func = this.funcionData();
     const baseDiff = Math.max(
@@ -502,14 +499,12 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return this.aplicarRecargoPreventa(baseDiff);
   }
 
-  // Cantidad de asientos VIP que quedaron cubiertos por combos con entrada
   get cantidadAsientosVipCubiertosPorCombo(): number {
     const ordenados = this.asientosOrdenadosParaFacturacion;
     const cubiertos = ordenados.slice(0, Math.min(this.entradasCubiertasPorCombos, ordenados.length));
     return cubiertos.filter((a) => this.esAsientoVip(a?.fila)).length;
   }
 
-  // Recargo VIP total sumado a los combos cuando absorben asientos VIP
   get recargoVipEnCombosPesos(): number {
     return Number((this.cantidadAsientosVipCubiertosPorCombo * this.diferenciaVipPesos).toFixed(2));
   }
@@ -518,7 +513,6 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return this.cantidadAsientosVipCubiertosPorCombo * this.diferenciaVipPuntos;
   }
 
-  // Total de asientos sueltos (los que NO cubrió ningún combo)
   get totalEntradasPesos(): number {
     const ordenados = this.asientosOrdenadosParaFacturacion;
     const cubiertas = Math.min(this.entradasCubiertasPorCombos, ordenados.length);
@@ -542,7 +536,6 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     );
   }
 
-  // Recargo de preventa visible en entradas sueltas
   get recargoPreventaEntradasPesos(): number {
     if (!this.enPreventaActiva()) return 0;
     const ordenados = this.asientosOrdenadosParaFacturacion;
@@ -595,7 +588,6 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return basePuntos + this.recargoVipEnCombosPuntos;
   }
 
-  // 🔹 Método mixto: toma primero los créditos disponibles y luego completa con dinero disponible
   private esMetodoMixto(metodo: string): boolean {
     const m = (metodo || '').toLowerCase();
     return m === 'mixto' || m === 'credito' || m === 'creditos';
@@ -773,6 +765,26 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
     return [...itemsBase, ...extrasCombo];
   }
 
+  private obtenerFuncionRealId(): string {
+    const actual = this.funcionId();
+    if (actual && actual !== 'solo-candy-placeholder-id') {
+      return actual;
+    }
+    const asientoConFuncion = this.misAsientos().find((a) => a?.funcion_id);
+    return asientoConFuncion?.funcion_id || '';
+  }
+
+  private async finalizarTurnoListaEsperaSiAplica(): Promise<void> {
+    const fId = this.obtenerFuncionRealId();
+    if (!fId) return;
+
+    try {
+      await this.listaEsperaService.procesarCompraCompleta(fId);
+    } catch (error) {
+      console.error('Error al actualizar turno en lista de espera tras compra:', error);
+    }
+  }
+
   // 🌟 CONFIRMACIÓN DE PAGO CON VERIFICACIÓN DE SALDO EN CLIENTES
   async confirmarPagoFinal(): Promise<void> {
     const uId = this.usuarioId();
@@ -818,6 +830,8 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
           itemsConIdsFisicos,
           totalGeneral,
         );
+
+        await this.finalizarTurnoListaEsperaSiAplica();
 
         await this.pdfService.generarComprobanteEntrada({
           codigoUnico,
@@ -982,6 +996,8 @@ export class CheckoutComponent implements OnInit, ComponenteConAsientosPendiente
       itemsConIdsFisicos,
       totalGeneral,
     );
+
+    await this.finalizarTurnoListaEsperaSiAplica();
 
     for (const cupon of this.cuponesAplicados()) {
       if (cupon.userCouponId) {

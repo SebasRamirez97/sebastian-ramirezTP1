@@ -12,11 +12,12 @@ import {
 } from '../../services/combos.service';
 import { ComponenteConAsientosPendientes } from '../../guards/liberar-asientos.guard';
 import { OcultarSiStaffDirective } from '../../directives/ocultar-si-staff.directive';
+import { TimerListaEsperaComponent } from '../timer-lista-espera/timer-lista-espera';
 
 @Component({
   selector: 'app-candy-bar',
   standalone: true,
-  imports: [CommonModule, RouterModule, OcultarSiStaffDirective],
+  imports: [CommonModule, RouterModule, OcultarSiStaffDirective, TimerListaEsperaComponent],
   templateUrl: './candy-bar.html',
   styleUrls: ['./candy-bar.css'],
 })
@@ -41,6 +42,7 @@ export class CandyBarComponent implements OnInit, ComponenteConAsientosPendiente
 
   // 🔹 Señal para saber si hay asientos seleccionados activos
   tieneAsientosPendientes = signal<boolean>(false);
+  funcionIdActual = signal<string>('');
   private funcionIdAsientos: string = '';
 
   // 🛡️ Alerta nativa si intentan cerrar pestaña o recargar con asientos pendientes
@@ -91,15 +93,16 @@ export class CandyBarComponent implements OnInit, ComponenteConAsientosPendiente
         const parsed = JSON.parse(asientosLocal);
         if (parsed.length > 0) {
           this.tieneAsientosPendientes.set(true);
-          if (parsed[0].funcion_id) {
-            this.funcionIdAsientos = parsed[0].funcion_id;
-          }
+          const fId = parsed[0].funcion_id || '';
+          this.funcionIdAsientos = fId;
+          this.funcionIdActual.set(fId);
           return;
         }
       } catch (e) {}
     }
     this.tieneAsientosPendientes.set(false);
     this.funcionIdAsientos = '';
+    this.funcionIdActual.set('');
   }
 
   private cantidadAsientosSeleccionados(): number {

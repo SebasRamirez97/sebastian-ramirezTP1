@@ -15,3 +15,52 @@ app-sidebar {
   padding: 20px;
   overflow-y: auto;
 }
+
+.toast-lista-espera {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  max-width: 380px;
+  background: #064e3b;
+  color: #ecfdf5;
+  border: 1px solid #34d399;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.toast-contenido p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.toast-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-ir {
+  background: #10b981;
+  color: #064e3b;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-cerrar {
+  background: transparent;
+  color: #ecfdf5;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+}
