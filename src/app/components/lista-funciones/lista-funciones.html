@@ -102,3 +102,49 @@
     </div>
   </div>
 }
+
+@if (funcionACancelar(); as fnCancel) {
+  <div class="mc-modal-backdrop" (click)="cerrarModalCancelacion()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>Suspender función</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModalCancelacion()"
+          aria-label="Cerrar"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="mc-modal-body">
+        <p class="mc-modal-confirm-texto">
+          ¿Suspender la función de <strong>{{ fnCancel.peliculas?.nombre || 'esta película' }}</strong>?
+          Se acreditará el total (entradas + candy) en créditos a los compradores, se liberarán las butacas y se les notificará.
+        </p>
+        <label for="motivoSuspensionInput" class="mc-modal-label">Motivo de la suspensión:</label>
+        <input
+          id="motivoSuspensionInput"
+          type="text"
+          class="mc-modal-input"
+          [ngModel]="motivoSuspension()"
+          (ngModelChange)="motivoSuspension.set($event)"
+          placeholder="Ej: Problemas técnicos en sala"
+        />
+      </div>
+      <div class="mc-modal-footer mc-modal-footer-gap">
+        <button type="button" class="btn-modal-cancelar" (click)="cerrarModalCancelacion()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-modal-ok"
+          [disabled]="procesandoId() === fnCancel.id"
+          (click)="confirmarCancelacionConCredito()"
+        >
+          Confirmar y acreditar
+        </button>
+      </div>
+    </div>
+  </div>
+}
