@@ -13,7 +13,7 @@
       </div>
 
       <!-- Panel de Control para el Administrador -->
-      <div *ngIf="esStaff()" && !modoEdicion()" class="acciones-admin">
+      <div *ngIf="esStaff() && !modoEdicion()" class="acciones-admin">
         <button type="button" (click)="activarEdicion()" class="btn-editar">✏️ Editar Película</button>
         <button type="button" (click)="eliminarPelicula()" class="btn-eliminar">🗑️ Eliminar Película</button>
       </div>
