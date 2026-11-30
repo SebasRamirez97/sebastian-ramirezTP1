@@ -225,9 +225,9 @@ app-sidebar {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 10000;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(3px);
+  z-index: 10060;
+  background-color: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -237,12 +237,13 @@ app-sidebar {
 .modal-cancelacion {
   width: 100%;
   max-width: 520px;
-  background: var(--mc-bg-surface);
+  background-color: #16161a !important;
+  opacity: 1 !important;
   color: var(--mc-text-main);
-  border: 1px solid rgba(220, 30, 28, 0.45);
+  border: 1px solid rgba(220, 30, 28, 0.55);
   border-top: 5px solid var(--mc-red-primary);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
   overflow: hidden;
   animation: modalEntrada 0.18s ease-out;
 }
@@ -264,6 +265,7 @@ app-sidebar {
   align-items: flex-start;
   gap: 12px;
   padding: 18px 20px 12px;
+  background-color: #16161a;
   border-bottom: 1px solid var(--mc-border-subtle);
 }
 
@@ -303,6 +305,7 @@ app-sidebar {
   padding: 16px 20px;
   max-height: 70vh;
   overflow-y: auto;
+  background-color: #16161a;
 }
 
 .modal-motivo {
@@ -315,8 +318,8 @@ app-sidebar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(220, 30, 28, 0.14);
-  border: 1px solid rgba(220, 30, 28, 0.45);
+  background-color: #241215;
+  border: 1px solid rgba(220, 30, 28, 0.55);
   border-radius: 10px;
   padding: 12px 14px;
   margin-bottom: 16px;
@@ -354,7 +357,7 @@ app-sidebar {
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid var(--mc-border-subtle);
-  background: var(--mc-bg-elevated);
+  background-color: #1f1f25;
   color: #ffffff;
   cursor: pointer;
   text-align: left;
@@ -364,7 +367,7 @@ app-sidebar {
 
 .btn-reubicar-modal:hover {
   border-color: var(--mc-red-primary);
-  background: rgba(220, 30, 28, 0.18);
+  background-color: #2c1518;
 }
 
 .fn-cupo {
@@ -383,6 +386,7 @@ app-sidebar {
   display: flex;
   justify-content: flex-end;
   padding: 12px 20px 18px;
+  background-color: #16161a;
   border-top: 1px solid var(--mc-border-subtle);
 }
 
