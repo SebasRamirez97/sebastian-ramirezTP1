@@ -1,6 +1,29 @@
-<div class="layout-container">
+<div class="layout-container" [class.sidebar-oculta]="mostrarSidebar() && !sidebarVisible()">
   @if (mostrarSidebar()) {
-    <app-sidebar></app-sidebar>
+    <div class="sidebar-wrapper" [class.oculto]="!sidebarVisible()">
+      <app-sidebar></app-sidebar>
+      <button
+        type="button"
+        class="btn-toggle-sidebar"
+        (click)="toggleSidebar()"
+        title="Ocultar barra lateral"
+        aria-label="Ocultar barra lateral"
+      >
+        ◀
+      </button>
+    </div>
+
+    @if (!sidebarVisible()) {
+      <button
+        type="button"
+        class="btn-mostrar-sidebar"
+        (click)="toggleSidebar()"
+        title="Mostrar barra lateral"
+        aria-label="Mostrar barra lateral"
+      >
+        ☰ Menú
+      </button>
+    }
   }
 
   <main class="main-content">
@@ -24,6 +47,7 @@
         type="button"
         class="btn-cerrar"
         (click)="listaEsperaService.cerrarAvisoTurnoNotificado()"
+        aria-label="Cerrar aviso"
       >
         ✕
       </button>
@@ -32,37 +56,67 @@
 }
 
 @if (avisoCancelacionGlobal(); as cancelacion) {
-  <div class="toast-cancelacion-global">
-    <div class="toast-contenido">
-      <strong>⚠️ Función suspendida — Crédito acreditado</strong>
-      <p>{{ cancelacion.motivo }}</p>
-      <p>
-        Se acreditaron
-        <strong>{{ cancelacion.monto_acreditado | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong>
-        en tus créditos.
-      </p>
-
-      @if (cancelacion.funciones_sugeridas && cancelacion.funciones_sugeridas.length > 0) {
-        <div class="sugerencias-global">
-          @for (fn of $any(cancelacion.funciones_sugeridas); track fn.funcion_id) {
-            <button
-              type="button"
-              class="btn-reubicar-global"
-              (click)="reubicarDesdeAvisoGlobal(cancelacion, fn)"
-            >
-              Reubicarme {{ fn.fecha_inicio | date:'EEE dd/MM · HH:mm' }} ({{ fn.formato }})
-            </button>
-          }
+  <div class="modal-backdrop" (click)="cerrarAvisoCancelacion(true)">
+    <div class="modal-cancelacion" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-titulo-grupo">
+          <span class="badge-alerta">FUNCIÓN SUSPENDIDA</span>
+          <h3>⚠️ Crédito acreditado en tu cuenta</h3>
         </div>
-      }
-    </div>
+        <button
+          type="button"
+          class="btn-cerrar-modal"
+          (click)="cerrarAvisoCancelacion(true)"
+          aria-label="Cerrar modal"
+        >
+          ✕
+        </button>
+      </div>
 
-    <button
-      type="button"
-      class="btn-cerrar"
-      (click)="cerrarAvisoCancelacion(true)"
-    >
-      ✕
-    </button>
+      <div class="modal-body">
+        <p class="modal-motivo">{{ cancelacion.motivo }}</p>
+
+        <div class="monto-acreditado-box">
+          <span>Monto acreditado</span>
+          <strong>{{ cancelacion.monto_acreditado | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong>
+        </div>
+
+        @if (cancelacion.funciones_sugeridas && cancelacion.funciones_sugeridas.length > 0) {
+          <div class="sugerencias-modal">
+            <p class="sugerencias-titulo">
+              Elegí una función alternativa de la misma película para reubicarte con tu crédito:
+            </p>
+            <div class="sugerencias-lista">
+              @for (fn of $any(cancelacion.funciones_sugeridas); track fn.funcion_id) {
+                <button
+                  type="button"
+                  class="btn-reubicar-modal"
+                  (click)="reubicarDesdeAvisoGlobal(cancelacion, fn)"
+                >
+                  <span class="fn-horario">
+                    {{ fn.fecha_inicio | date:'EEE dd/MM · HH:mm' }} · {{ fn.formato }} ({{ fn.idioma }})
+                  </span>
+                  <span class="fn-cupo">{{ fn.asientos_libres }} libres · Reubicarme</span>
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="sin-sugerencias-modal">
+            No hay otras funciones futuras disponibles por el momento. Tu crédito ya está disponible para próximas compras.
+          </p>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-entendido-modal"
+          (click)="cerrarAvisoCancelacion(true)"
+        >
+          Entendido
+        </button>
+      </div>
+    </div>
   </div>
 }

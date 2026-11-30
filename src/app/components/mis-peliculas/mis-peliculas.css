@@ -1,24 +1,80 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
 .cartelera-container {
-  max-width: 1200px;
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 24px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
+}
+
+.contenido-centrado {
+  width: 100%;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 20px;
+  box-sizing: border-box;
+}
+
+.header-banner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 22px;
+  padding: 22px 24px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(220, 30, 28, 0.22) 0%, #16161a 60%, #121216 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
 }
 
 h2 {
-  font-size: 1.8rem;
-  margin-bottom: 20px;
-  color: #222;
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #ffffff;
+}
+
+.header-subtitulo {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #b8b8c2;
 }
 
 /* ==========================================
    🌟 ESTILOS DEL BUSCADOR Y FILTROS
    ========================================== */
 .buscador-seccion {
-  background: #ffffff;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 26px;
   padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  margin-bottom: 25px;
+  box-sizing: border-box;
+  background: #16161a;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -28,27 +84,37 @@ h2 {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .icono-busqueda {
   position: absolute;
   left: 15px;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
+  pointer-events: none;
 }
 
 .input-buscador {
   width: 100%;
-  padding: 12px 15px 12px 45px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 1rem;
+  box-sizing: border-box;
+  padding: 12px 16px 12px 44px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  font-size: 0.96rem;
+  background-color: #1f1f25;
+  color: #ffffff;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-buscador::placeholder {
+  color: #8e8e9c;
 }
 
 .input-buscador:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  border-color: #dc1e1c;
+  background-color: #25252d;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
 }
 
 .pulsadores-generos {
@@ -58,59 +124,66 @@ h2 {
 }
 
 .btn-genero-chip {
-  background-color: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  background-color: #1f1f25;
+  color: #d4d4de;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.88rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-genero-chip:hover {
-  background-color: #e2e8f0;
-  color: #1e293b;
+  background-color: #2b2b33;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .btn-genero-chip.activo {
-  background-color: #3b82f6;
+  background-color: #dc1e1c;
   color: #ffffff;
-  border-color: #3b82f6;
-  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+  border-color: #dc1e1c;
+  box-shadow: 0 4px 12px rgba(220, 30, 28, 0.35);
 }
 
 /* ==========================================
    🎬 GRID Y TARJETAS DE PELÍCULAS
    ========================================== */
 .grid-cartelera {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 25px;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 22px;
 }
 
 .card-pelicula {
-  background: #ffffff;
-  border-radius: 12px;
+  background: #16161a;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   display: flex;
   flex-direction: column;
 }
 
 .card-pelicula:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+  border-color: rgba(220, 30, 28, 0.65);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.65);
 }
 
 .poster-wrapper {
   position: relative;
   width: 100%;
-  height: 320px;
+  height: 310px;
   overflow: hidden;
-  background-color: #f0f0f0;
+  background-color: #121216;
 }
 
 .poster-img {
@@ -121,7 +194,7 @@ h2 {
 }
 
 .card-pelicula:hover .poster-img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .badge-edad {
@@ -130,39 +203,39 @@ h2 {
   right: 12px;
   padding: 4px 10px;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
   z-index: 2;
 }
 
 .badge-edad.atp {
   background-color: #10b981;
-  color: #ffffff;
+  color: #0d0d0f;
 }
 
 .badge-edad.mayores {
-  background-color: #ef4444;
+  background-color: #dc1e1c;
   color: #ffffff;
 }
 
 .card-info {
-  padding: 15px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
 }
 
 .titulo {
-  font-size: 1.1rem;
-  margin: 0 0 6px 0;
-  color: #111;
+  font-size: 1.08rem;
+  margin: 0 0 6px;
+  color: #ffffff;
   font-weight: 700;
 }
 
 .genero-tag {
-  color: #2563eb;
+  color: #ff7a78;
   font-weight: 600;
   font-size: 0.82rem;
   margin-bottom: 8px;
@@ -170,57 +243,115 @@ h2 {
 
 .detalle {
   font-size: 0.85rem;
-  color: #555;
+  color: #b8b8c2;
   margin: 3px 0;
+}
+
+.detalle strong {
+  color: #e5e7eb;
 }
 
 /* ⭐ Calificación */
 .calificacion-box {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .calificacion-label {
   display: block;
   font-size: 0.82rem;
-  font-weight: 600;
-  color: #334155;
-  margin-bottom: 6px;
+  font-weight: 700;
+  color: #e5e7eb;
+  margin-bottom: 8px;
 }
 
 .estrellas-grupo {
   display: flex;
-  gap: 4px;
+  gap: 5px;
 }
 
 .btn-estrella {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #94a3b8;
-  border-radius: 6px;
-  padding: 4px 8px;
+  background: #1f1f25;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #6b7280;
+  border-radius: 7px;
+  padding: 5px 9px;
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .btn-estrella:hover {
-  border-color: #f59e0b;
-  color: #f59e0b;
+  border-color: #fbbf24;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
 }
 
 .btn-estrella.activa {
-  background-color: #fef3c7;
-  border-color: #f59e0b;
-  color: #d97706;
+  background-color: rgba(251, 191, 36, 0.18);
+  border-color: #fbbf24;
+  color: #fbbf24;
   font-weight: bold;
 }
 
-.sin-peliculas,
+/* Estados */
+.loading-container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 44px 16px;
+}
+
+.spinner-mc {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #dc1e1c;
+  border-radius: 50%;
+  animation: girarMc 0.75s linear infinite;
+}
+
+@keyframes girarMc {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .loading {
+  text-align: center;
+  color: #b8b8c2;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.sin-peliculas {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  box-sizing: border-box;
   grid-column: 1 / -1;
   text-align: center;
-  padding: 40px;
-  color: #666;
-  font-size: 1.1rem;
+  padding: 28px 20px;
+  color: #d4d4de;
+  font-size: 0.98rem;
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #dc1e1c;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.sin-peliculas p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .cartelera-container {
+    padding: 18px 14px 36px;
+  }
 }

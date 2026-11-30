@@ -9,7 +9,7 @@ import { Pelicula } from '../../models/pelicula.model';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
+  styleUrls: ['./home.component.css'],
 })
 export class HomeComponent implements OnInit {
   // 🔹 Inyección moderna con inject()
@@ -19,6 +19,9 @@ export class HomeComponent implements OnInit {
   // 🔹 Declaración de estados usando Signals (adiós a ChangeDetectorRef)
   topPeliculas = signal<Pelicula[]>([]);
   cargando = signal<boolean>(true);
+
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
 
   async ngOnInit() {
     try {
@@ -45,5 +48,14 @@ export class HomeComponent implements OnInit {
 
   verCarteleraCompleta() {
     this.router.navigate(['/cartelera']);
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

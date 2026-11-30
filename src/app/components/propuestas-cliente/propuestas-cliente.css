@@ -1,95 +1,321 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
+.propuestas-page-wrapper {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
+}
+
 .propuestas-box {
-  max-width: 640px;
-  margin: 1.5rem auto;
-  padding: 1.25rem;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: #fff;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 26px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 14px;
+  background: #16161a;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+}
+
+.propuestas-header {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.propuestas-box h3 {
+  margin: 0 0 8px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .ayuda {
-  color: #555;
+  color: #b8b8c2;
   font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0;
 }
 
+.ayuda strong {
+  color: #ffffff;
+}
+
+/* Mensajes */
+.msg-ok {
+  padding: 12px 16px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #34d399;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.msg-err {
+  padding: 12px 16px;
+  background: rgba(220, 30, 28, 0.18);
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  color: #ff7a78;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Carga */
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 16px;
+}
+
+.spinner-mc {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #dc1e1c;
+  border-radius: 50%;
+  animation: girarMc 0.75s linear infinite;
+}
+
+@keyframes girarMc {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  margin: 0;
+  color: #b8b8c2;
+  font-size: 0.96rem;
+}
+
+/* Tarjeta propuesta pendiente activa */
+.tarjeta-activa {
+  padding: 18px 20px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-left: 4px solid #fbbf24;
+  background: #1c1c22;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.tarjeta-activa-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badge.pendiente {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.fecha-propuesta {
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+
+.tarjeta-activa h4 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  color: #ffffff;
+}
+
+.dato-propuesta {
+  margin: 6px 0;
+  font-size: 0.92rem;
+  color: #d4d4de;
+  line-height: 1.45;
+}
+
+.dato-propuesta strong {
+  color: #ffffff;
+}
+
+/* Formulario */
 .form-propuesta {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 16px;
 }
 
-label {
+.campo-form {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-weight: 600;
+  gap: 6px;
+  font-weight: 700;
   font-size: 0.9rem;
+  color: #f3f4f6;
 }
 
 input,
 textarea {
-  padding: 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
   font-family: inherit;
+  font-size: 0.94rem;
+  background-color: #1f1f25;
+  color: #ffffff;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-button {
+input::placeholder,
+textarea::placeholder {
+  color: #8e8e9c;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #dc1e1c;
+  background-color: #25252d;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
+}
+
+.btn-enviar-propuesta {
   align-self: flex-start;
-  padding: 0.6rem 1.1rem;
-  border-radius: 6px;
+  padding: 11px 22px;
+  border-radius: 9px;
   border: none;
-  background: #1976d2;
-  color: #fff;
-  font-weight: 600;
+  background: #dc1e1c;
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 6px 16px rgba(220, 30, 28, 0.3);
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
-button:disabled {
-  opacity: 0.6;
+.btn-enviar-propuesta:hover:not(:disabled) {
+  background: #b91614;
+  transform: translateY(-1px);
+}
+
+.btn-enviar-propuesta:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.tarjeta-activa {
-  padding: 1rem;
-  border: 1px solid #f0ad4e;
-  background: #fffdf5;
-  border-radius: 8px;
-}
-
-.badge.pendiente {
-  background: #fff3cd;
-  color: #856404;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.msg-ok {
-  padding: 0.6rem;
-  background: #e8f5e9;
-  color: #1b5e20;
-  border-radius: 6px;
-  margin-bottom: 0.8rem;
-}
-
-.msg-err {
-  padding: 0.6rem;
-  background: #fdecea;
-  color: #b71c1c;
-  border-radius: 6px;
-  margin-bottom: 0.8rem;
-}
-
+/* Historial */
 .historial {
-  margin-top: 1.5rem;
-  border-top: 1px solid #eee;
-  padding-top: 1rem;
+  margin-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 20px;
+}
+
+.historial h4 {
+  margin: 0 0 14px;
+  font-size: 1.15rem;
+  color: #ffffff;
+}
+
+.lista-historial {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-historial {
+  background-color: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid #dc1e1c;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.item-historial-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-historial-cabecera strong {
+  color: #ffffff;
+  font-size: 0.96rem;
+}
+
+.estado-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+  letter-spacing: 0.04em;
 }
 
 .respuesta {
-  font-size: 0.85rem;
-  color: #555;
-  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  color: #d4d4de;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  line-height: 1.4;
+}
+
+.respuesta strong {
+  color: #ff7a78;
+}
+
+@media (max-width: 720px) {
+  .propuestas-page-wrapper {
+    padding: 16px 12px 36px;
+  }
+
+  .propuestas-box {
+    padding: 18px 16px;
+  }
+
+  .btn-enviar-propuesta {
+    width: 100%;
+    align-self: stretch;
+  }
 }

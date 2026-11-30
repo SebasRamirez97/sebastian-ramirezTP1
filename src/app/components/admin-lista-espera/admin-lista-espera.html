@@ -1,37 +1,52 @@
-<div class="admin-espera-card">
-  <h3>📊 Personas en lista de espera por función</h3>
+<div class="admin-espera-wrapper">
+  <div class="admin-espera-card">
+    <header class="espera-header">
+      <span class="header-badge">MARKACINE MAÑANATS · LISTAS DE ESPERA</span>
+      <h3>📊 Personas en lista de espera por función</h3>
+      <p class="espera-subtitulo">Control de turnos activos, notificaciones de 15 minutos y demanda por función.</p>
+    </header>
 
-  @if (cargando()) {
-    <p>Cargando resumen...</p>
-  } @else if (resumen().length === 0) {
-    <p class="texto-vacio">No hay usuarios en lista de espera en ninguna función.</p>
-  } @else {
-    <table class="tabla-espera">
-      <thead>
-        <tr>
-          <th>Película</th>
-          <th>Sala / Horario</th>
-          <th>En espera</th>
-          <th>Notificados (15m)</th>
-          <th>Total activos</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (fila of resumen(); track fila.funcion_id) {
-          <tr>
-            <td><strong>{{ fila.pelicula_nombre }}</strong></td>
-            <td>
-              {{ fila.sala_nombre }}
-              @if (fila.fecha_inicio) {
-                <span> · {{ fila.fecha_inicio | date: 'dd/MM HH:mm' }} hs</span>
-              }
-            </td>
-            <td>{{ fila.en_espera }}</td>
-            <td>{{ fila.notificados }}</td>
-            <td><strong>{{ fila.total_activos }}</strong></td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  }
+    @if (cargando()) {
+      <div class="loading-container">
+        <div class="spinner-mc"></div>
+        <p class="texto-estado">Cargando resumen...</p>
+      </div>
+    } @else if (resumen().length === 0) {
+      <p class="texto-vacio">No hay usuarios en lista de espera en ninguna función.</p>
+    } @else {
+      <div class="tabla-responsive">
+        <table class="tabla-espera">
+          <thead>
+            <tr>
+              <th>Película</th>
+              <th>Sala / Horario</th>
+              <th>En espera</th>
+              <th>Notificados (15m)</th>
+              <th>Total activos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of resumen(); track fila.funcion_id) {
+              <tr>
+                <td class="pelicula-col"><strong>{{ fila.pelicula_nombre }}</strong></td>
+                <td class="sala-col">
+                  {{ fila.sala_nombre }}
+                  @if (fila.fecha_inicio) {
+                    <span class="horario-tag"> · {{ fila.fecha_inicio | date: 'dd/MM HH:mm' }} hs</span>
+                  }
+                </td>
+                <td>
+                  <span class="pill-espera">{{ fila.en_espera }}</span>
+                </td>
+                <td>
+                  <span class="pill-notificados">{{ fila.notificados }}</span>
+                </td>
+                <td class="total-col"><strong>{{ fila.total_activos }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
 </div>

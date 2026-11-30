@@ -1,18 +1,21 @@
 <div class="verificar-container">
   <div class="card-verificacion">
-    <h2>🎫 Verificación y Canje de Órdenes</h2>
-    <p>Ingrese el código de retiro proporcionado por el cliente para aprobar la entrega de entradas o productos.</p>
+    <header class="verificacion-header">
+      <span class="header-badge">MARKACINE MAÑANATS · BOLETERÍA Y CANDY</span>
+      <h2>🎫 Verificación y Canje de Órdenes</h2>
+      <p>Ingrese el código de retiro proporcionado por el cliente para aprobar la entrega de entradas o productos.</p>
+    </header>
 
     <div class="input-grupo">
-      <input 
-        type="text" 
-        [ngModel]="codigoRetiro()" 
+      <input
+        type="text"
+        [ngModel]="codigoRetiro()"
         (ngModelChange)="actualizarCodigo($event)"
-        placeholder="Ej: A3F9B2" 
+        placeholder="Ej: A3F9B2"
         maxlength="10"
         (keyup.enter)="verificarOrden()"
       />
-      <button (click)="verificarOrden()" [disabled]="cargando()">
+      <button type="button" (click)="verificarOrden()" [disabled]="cargando()">
         {{ cargando() ? 'Verificando...' : 'Aprobar Orden' }}
       </button>
     </div>
@@ -24,8 +27,8 @@
 
     <!-- Mensajes de Éxito con *ngIf -->
     <div *ngIf="mensajeExito() as exito" class="alerta exito">
-      ✅ {{ exito }}
-      
+      <div class="alerta-titulo-exito">✅ {{ exito }}</div>
+
       <div *ngIf="ordenDetalle() as det" class="detalle-orden">
         <p><strong>ID de Orden:</strong> {{ det.id }}</p>
         <p><strong>Método de Pago:</strong> {{ det.metodo_pago }}</p>

@@ -1,20 +1,26 @@
 <div class="cartelera-container">
-  <h2>🎬 Próximamente</h2>
+  <header class="header-banner">
+    <span class="header-badge">MARKACINE MAÑANATS · PRÓXIMOS ESTRENOS</span>
+    <h2>🎬 Próximamente</h2>
+    <p class="header-subtitulo">Descubrí los próximos estrenos, filtrá por género y activá alertas para enterarte al instante.</p>
+  </header>
 
   <!-- 🔔 Avisos cuando una película seguida entra en preventa o ya tiene entradas -->
-<div *ngIf="proximamenteService.avisosDisponibles().length > 0" class="alert alert-success">
-  <div *ngFor="let aviso of proximamenteService.avisosDisponibles()">
-    <ng-container *ngIf="aviso.enPreventa; else avisoNormal">
-      🎟️ ¡<strong>{{ aviso.nombrePelicula }}</strong> entró en <strong>preventa anticipada</strong> (+{{ aviso.porcentajePreventa }}%)!
-    </ng-container>
-    <ng-template #avisoNormal>
-      🔔 ¡Las entradas para <strong>{{ aviso.nombrePelicula }}</strong> ya están disponibles!
-    </ng-template>
-    <a [routerLink]="['/peliculas', aviso.peliculaId, 'funciones']" class="ms-2 fw-bold">
-      Ver funciones
-    </a>
+  <div *ngIf="proximamenteService.avisosDisponibles().length > 0" class="alert-avisos">
+    <div *ngFor="let aviso of proximamenteService.avisosDisponibles()" class="aviso-item">
+      <div>
+        <ng-container *ngIf="aviso.enPreventa; else avisoNormal">
+          🎟️ ¡<strong>{{ aviso.nombrePelicula }}</strong> entró en <strong>preventa anticipada</strong> (+{{ aviso.porcentajePreventa }}%)!
+        </ng-container>
+        <ng-template #avisoNormal>
+          🔔 ¡Las entradas para <strong>{{ aviso.nombrePelicula }}</strong> ya están disponibles!
+        </ng-template>
+      </div>
+      <a [routerLink]="['/peliculas', aviso.peliculaId, 'funciones']" class="link-ver-funciones">
+        Ver funciones →
+      </a>
+    </div>
   </div>
-</div>
 
   <!-- 🌟 BUSCADOR Y PULSADORES DE GÉNERO -->
   <div class="buscador-seccion">
@@ -44,6 +50,7 @@
 
   <!-- Estado de carga -->
   <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando próximos estrenos...</p>
   </div>
 
@@ -65,7 +72,7 @@
             class="badge-edad"
             [ngClass]="{
               atp: pelicula.limite_edad === 'ATP',
-              mayores: pelicula.limite_edad !== 'ATP',
+              mayores: pelicula.limite_edad !== 'ATP'
             }"
           >
             {{ pelicula.limite_edad || 'ATP' }}
@@ -86,16 +93,15 @@
           </p>
 
           <!-- Badge de Preventa activa si aplica -->
-          <div *ngIf="estadoPreventa(pelicula).enPreventa" class="badge bg-warning text-dark mb-2">
-            🎟️ ¡En Preventa! 
+          <div *ngIf="estadoPreventa(pelicula).enPreventa" class="badge-preventa">
+            🎟️ ¡En Preventa!
           </div>
 
           <!-- Botón de alerta de estreno -->
           <button
             type="button"
-            class="btn w-100 mt-2"
-            [class.btn-outline-primary]="!tieneAlerta(pelicula.id)"
-            [class.btn-success]="tieneAlerta(pelicula.id)"
+            class="btn-alerta"
+            [class.activa]="tieneAlerta(pelicula.id)"
             (click)="alternarAlerta($event, pelicula)"
           >
             {{ tieneAlerta(pelicula.id) ? '🔔 Alerta activada' : '🔕 Avisarme cuando salgan' }}

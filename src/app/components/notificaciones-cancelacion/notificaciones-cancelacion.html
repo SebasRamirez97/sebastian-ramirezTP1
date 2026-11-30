@@ -1,70 +1,89 @@
-<p>notificaciones-cancelacion works!</p>
-@if (cargando()) {
-  <p class="estado-info">Cargando avisos de funciones canceladas...</p>
-}
-
-@if (errorMsg()) {
-  <p class="estado-error">{{ errorMsg() }}</p>
-}
-
-@for (notif of notificaciones(); track notif.id) {
-  <div class="card-cancelacion" [class.no-leida]="!notif.leida">
-    <div class="cabecera">
-      <div>
-        <h3>Función suspendida — Crédito acreditado</h3>
-        <p class="motivo">{{ notif.motivo }}</p>
-      </div>
-      <span class="badge-credito">
-        +{{ notif.monto_acreditado | currency:'ARS':'symbol-narrow':'1.2-2' }} en créditos
-      </span>
-    </div>
-
-    <p class="detalle-fecha">
-      Aviso recibido: {{ notif.created_at | date:'dd/MM/yyyy HH:mm' }}
-    </p>
-
-    @if (notif.funciones_sugeridas && notif.funciones_sugeridas.length > 0) {
-      <div class="sugerencias">
-        <p class="titulo-sugerencias">
-          Funciones disponibles de la misma película para reubicarte usando tu crédito:
-        </p>
-
-        <div class="lista-funciones">
-          @for (fn of $any(notif.funciones_sugeridas); track fn.funcion_id) {
-            <div class="item-funcion">
-              <div class="info-funcion">
-                <strong>{{ fn.fecha_inicio | date:'EEE dd/MM · HH:mm' }}</strong>
-                <span>{{ fn.formato }} · {{ fn.idioma }}</span>
-                <span class="cupo">{{ fn.asientos_libres }} butacas libres</span>
-              </div>
-
-              <button
-                type="button"
-                class="btn-reubicar"
-                (click)="reubicarEnFuncion(notif, fn)"
-              >
-                Reubicarse con crédito
-              </button>
-            </div>
-          }
-        </div>
-      </div>
-    } @else {
-      <p class="sin-alternativas">
-        Por el momento no hay otras funciones futuras disponibles para esta película. Tu crédito queda disponible en tu cuenta para cuando quieras usarlo.
+<div class="notificaciones-page-wrapper">
+  <div class="notificaciones-contenedor">
+    <header class="notificaciones-header">
+      <span class="header-badge">MARKACINE MAÑANATS · AVISOS DE FUNCIÓN</span>
+      <h2>🔔 Notificaciones de cancelación</h2>
+      <p class="header-subtitulo">
+        Consultá tus créditos acreditados por funciones suspendidas y reubicate en nuevas funciones disponibles.
       </p>
+    </header>
+
+    @if (cargando()) {
+      <div class="loading-box">
+        <div class="spinner-mc"></div>
+        <p class="estado-info">Cargando avisos de funciones canceladas...</p>
+      </div>
     }
 
-    <div class="acciones">
-      @if (!notif.leida) {
-        <button type="button" class="btn-secundario" (click)="marcarLeida(notif)">
-          Entendido
-        </button>
+    @if (errorMsg()) {
+      <p class="estado-error">{{ errorMsg() }}</p>
+    }
+
+    <div class="lista-notificaciones">
+      @for (notif of notificaciones(); track notif.id) {
+        <article class="card-cancelacion" [class.no-leida]="!notif.leida">
+          <div class="cabecera">
+            <div>
+              <span *ngIf="!notif.leida" class="badge-nuevo">NUEVO AVISO</span>
+              <h3>Función suspendida — Crédito acreditado</h3>
+              <p class="motivo">{{ notif.motivo }}</p>
+            </div>
+            <span class="badge-credito">
+              +{{ notif.monto_acreditado | currency:'ARS':'symbol-narrow':'1.2-2' }} en créditos
+            </span>
+          </div>
+
+          <p class="detalle-fecha">
+            Aviso recibido: {{ notif.created_at | date:'dd/MM/yyyy HH:mm' }}
+          </p>
+
+          @if (notif.funciones_sugeridas && notif.funciones_sugeridas.length > 0) {
+            <div class="sugerencias">
+              <p class="titulo-sugerencias">
+                Funciones disponibles de la misma película para reubicarte usando tu crédito:
+              </p>
+
+              <div class="lista-funciones">
+                @for (fn of $any(notif.funciones_sugeridas); track fn.funcion_id) {
+                  <div class="item-funcion">
+                    <div class="info-funcion">
+                      <strong class="fecha-funcion">{{ fn.fecha_inicio | date:'EEE dd/MM · HH:mm' }}</strong>
+                      <span class="formato-funcion">{{ fn.formato }} · {{ fn.idioma }}</span>
+                      <span class="cupo">{{ fn.asientos_libres }} butacas libres</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-reubicar"
+                      (click)="reubicarEnFuncion(notif, fn)"
+                    >
+                      Reubicarse con crédito
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <p class="sin-alternativas">
+              Por el momento no hay otras funciones futuras disponibles para esta película. Tu crédito queda disponible en tu cuenta para cuando quieras usarlo.
+            </p>
+          }
+
+          <div class="acciones">
+            @if (!notif.leida) {
+              <button type="button" class="btn-secundario" (click)="marcarLeida(notif)">
+                Entendido
+              </button>
+            }
+          </div>
+        </article>
+      } @empty {
+        @if (!cargando() && !errorMsg()) {
+          <div class="estado-vacio-box">
+            <p class="estado-vacio">No tenés notificaciones de funciones canceladas.</p>
+          </div>
+        }
       }
     </div>
   </div>
-} @empty {
-  @if (!cargando() && !errorMsg()) {
-    <p class="estado-vacio">No tenés notificaciones de funciones canceladas.</p>
-  }
-}
+</div>

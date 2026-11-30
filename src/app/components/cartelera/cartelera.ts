@@ -24,6 +24,9 @@ export class CarteleraComponent implements OnInit {
   filtroTexto = signal<string>('');
   generoSeleccionado = signal<string>('TODOS');
 
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
+
   // 🌟 Películas válidas para cartelera (estrenadas o en preventa activa)
   peliculasEnCartelera = computed<Pelicula[]>(() =>
     this.peliculasOriginales().filter((p) => this.peliculasService.esVisibleEnCartelera(p)),
@@ -96,5 +99,14 @@ export class CarteleraComponent implements OnInit {
     if (id) {
       this.router.navigate(['/peliculas', id]);
     }
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

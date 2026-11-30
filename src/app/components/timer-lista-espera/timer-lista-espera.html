@@ -1,7 +1,8 @@
 @if (visibleParaEstaFuncion()) {
-  <div class="timer-compra-banner">
-    <span>
-      ⏱️ Tenés <strong>{{ listaEsperaService.tiempoRestanteTexto() }}</strong> para completar tu compra antes de que el turno pase al siguiente en la fila.
+  <div class="timer-compra-banner" role="status">
+    <span class="timer-icono">⏱️</span>
+    <span class="timer-texto">
+      Tenés <strong class="timer-destacado">{{ listaEsperaService.tiempoRestanteTexto() }}</strong> para completar tu compra antes de que el turno pase al siguiente en la fila.
     </span>
   </div>
 }

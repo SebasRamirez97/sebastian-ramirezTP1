@@ -23,16 +23,19 @@ export class EditarFuncionComponent implements OnInit {
   private peliculasService = inject(PeliculasService);
 
   funcionForm!: FormGroup;
-  
+
   // 🔹 Definición de estados con Signals (adiós a ChangeDetectorRef)
   peliculas = signal<Pelicula[]>([]);
   formatos = signal<FormatoSala[]>(['2D', '3D', '4D', '5D']);
-  
+
   funcionId = signal<string>('');
   cargando = signal<boolean>(true);
   guardando = signal<boolean>(false);
   mensajeExito = signal<string | null>(null);
   mensajeError = signal<string | null>(null);
+
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
 
   async ngOnInit(): Promise<void> {
     this.inicializarFormulario();
@@ -69,7 +72,7 @@ export class EditarFuncionComponent implements OnInit {
       this.cargando.set(true);
 
       const funcion = await this.funcionesService.getFuncionPorId(this.funcionId());
-      
+
       let fechaLocal = '';
       if (funcion.fecha_inicio) {
         fechaLocal = new Date(funcion.fecha_inicio).toISOString().slice(0, 16);
@@ -82,7 +85,6 @@ export class EditarFuncionComponent implements OnInit {
         precio_pesos: funcion.precio_pesos,
         precio_puntos: funcion.precio_puntos,
       });
-
     } catch (error: any) {
       this.mensajeError.set(error.message || 'Error al obtener los datos de la función.');
     } finally {
@@ -124,11 +126,19 @@ export class EditarFuncionComponent implements OnInit {
       setTimeout(() => {
         this.router.navigate(['/lista-funciones']);
       }, 1500);
-
     } catch (err: any) {
       this.mensajeError.set(err.message || 'Ocurrió un error al intentar actualizar la función.');
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

@@ -1,6 +1,7 @@
 <section class="admin-reportes">
   <header class="header-panel">
     <div>
+      <span class="header-badge">MARKACINE MAÑANATS · AUDITORÍA</span>
       <h2>Panel de Administración — Reportes y Auditoría</h2>
       <p class="subtitulo">
         Las vistas de películas contabilizan únicamente entradas con estado <strong>retirado</strong>.
@@ -22,18 +23,20 @@
 
   <!-- Filtros de fecha -->
   <div class="barra-filtros">
-    <label>
-      Desde:
+    <label class="campo-fecha">
+      <span>Desde:</span>
       <input
         type="date"
+        class="input-fecha"
         [ngModel]="fechaDesde()"
         (ngModelChange)="fechaDesde.set($event)"
       />
     </label>
-    <label>
-      Hasta:
+    <label class="campo-fecha">
+      <span>Hasta:</span>
       <input
         type="date"
+        class="input-fecha"
         [ngModel]="fechaHasta()"
         (ngModelChange)="fechaHasta.set($event)"
       />
@@ -51,24 +54,27 @@
   }
 
   @if (cargando()) {
-    <div class="estado-carga">Cargando estadísticas y registros...</div>
+    <div class="estado-carga">
+      <div class="spinner-mc"></div>
+      <span>Cargando estadísticas y registros...</span>
+    </div>
   } @else {
     <!-- Tarjetas KPI principales -->
     <div class="grid-kpis">
       <article class="card kpi">
         <span class="kpi-label">Facturación Total</span>
         <strong class="kpi-valor">${{ facturacion().totalFacturado | number: '1.0-2' }}</strong>
-        <small>{{ facturacion().cantidadOrdenes }} órdenes registradas</small>
+        <small class="kpi-sub">{{ facturacion().cantidadOrdenes }} órdenes registradas</small>
       </article>
 
       <article class="card kpi destacado">
         <span class="kpi-label">Producto Candy Bar Más Vendido</span>
         @if (candyBar().productoMasVendido; as top) {
           <strong class="kpi-valor">{{ top.nombre }}</strong>
-          <small>{{ top.cantidadVendida }} unidades vendidas (${{ top.recaudacionEstimada | number: '1.0-2' }})</small>
+          <small class="kpi-sub">{{ top.cantidadVendida }} unidades vendidas (${{ top.recaudacionEstimada | number: '1.0-2' }})</small>
         } @else {
           <strong class="kpi-valor">Sin ventas</strong>
-          <small>Aún no hay productos vendidos/retirados</small>
+          <small class="kpi-sub">Aún no hay productos vendidos/retirados</small>
         }
       </article>
 
@@ -84,7 +90,7 @@
             }
           </ul>
         } @else {
-          <small>Sin desglose disponible</small>
+          <small class="kpi-sub">Sin desglose disponible</small>
         }
       </article>
     </div>
@@ -94,7 +100,7 @@
       <div class="seccion-header">
         <div>
           <h3>Películas Más Vistas</h3>
-          <small>Solo entradas retiradas</small>
+          <small class="seccion-sub">Solo entradas retiradas</small>
         </div>
 
         <div class="controles-grafico">
@@ -116,6 +122,7 @@
           </div>
 
           <select
+            class="select-periodo"
             [ngModel]="periodoSeleccionado()"
             (ngModelChange)="periodoSeleccionado.set($event)"
             aria-label="Filtrar período"
@@ -201,14 +208,14 @@
             <tbody>
               @for (log of logs(); track log.id) {
                 <tr>
-                  <td>{{ log.fecha_hora | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+                  <td class="fecha-log">{{ log.fecha_hora | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
                   <td>
                     <span class="badge" [attr.data-accion]="log.accion">
                       {{ log.accion }}
                     </span>
                   </td>
                   <td>{{ log.usuario_email || log.usuario_id || 'Admin' }}</td>
-                  <td>{{ log.detalle }}</td>
+                  <td class="detalle-log">{{ log.detalle }}</td>
                 </tr>
               }
             </tbody>

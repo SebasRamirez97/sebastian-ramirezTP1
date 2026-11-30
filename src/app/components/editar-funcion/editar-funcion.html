@@ -1,8 +1,13 @@
 <div class="form-container">
-  <h2>✏️ Editar Función</h2>
+  <header class="form-header">
+    <span class="header-badge">MARKACINE MAÑANATS · ADMINISTRACIÓN</span>
+    <h2>✏️ Editar Función</h2>
+    <p class="form-subtitulo">Modificá la película, el formato, el horario o los precios base de la función.</p>
+  </header>
 
   <!-- Estado de carga con *ngIf / *ngElse -->
-  <div *ngIf="cargando(); else contenidoFormulario">
+  <div *ngIf="cargando(); else contenidoFormulario" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando datos de la función...</p>
   </div>
 
@@ -11,8 +16,7 @@
     <div *ngIf="mensajeExito()" class="alert alert-success">{{ mensajeExito() }}</div>
     <div *ngIf="mensajeError()" class="alert alert-danger">{{ mensajeError() }}</div>
 
-    <form [formGroup]="funcionForm" (ngSubmit)="onSubmit()">
-      
+    <form [formGroup]="funcionForm" (ngSubmit)="onSubmit()" class="funcion-form">
       <!-- Película -->
       <div class="form-group">
         <label for="pelicula_id">Película</label>
@@ -54,12 +58,35 @@
 
       <!-- Botones de Acción -->
       <div class="form-actions">
+        <button type="button" class="btn btn-secondary" routerLink="/lista-funciones">Cancelar</button>
         <button type="submit" class="btn btn-primary" [disabled]="guardando()">
           {{ guardando() ? 'Guardando...' : 'Actualizar Función' }}
         </button>
-        <button type="button" class="btn btn-secondary" routerLink="/lista-funciones">Cancelar</button>
       </div>
-
     </form>
   </ng-template>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

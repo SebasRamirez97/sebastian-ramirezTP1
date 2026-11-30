@@ -33,6 +33,9 @@ export class CrearPeliculaComponent implements OnInit {
   nuevoGeneroControl = new FormControl('');
   errorGenero = signal<string | null>(null);
 
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
+
   formPelicula = new FormGroup(
     {
       nombre: new FormControl('', [Validators.required, Validators.minLength(2)]),
@@ -64,10 +67,8 @@ export class CrearPeliculaComponent implements OnInit {
     const queryParams = this.route.snapshot.queryParamMap;
     const statePrecargada = (history.state as any)?.peliculaPrecargada;
 
-    const nombrePropuesto =
-      queryParams.get('nombre') || statePrecargada?.nombre || '';
-    const sinopsisPropuesta =
-      queryParams.get('sinopsis') || statePrecargada?.sinopsis || '';
+    const nombrePropuesto = queryParams.get('nombre') || statePrecargada?.nombre || '';
+    const sinopsisPropuesta = queryParams.get('sinopsis') || statePrecargada?.sinopsis || '';
 
     if (nombrePropuesto || sinopsisPropuesta) {
       this.formPelicula.patchValue({
@@ -214,5 +215,14 @@ export class CrearPeliculaComponent implements OnInit {
       porcentaje_preventa: 50,
     });
     this.router.navigate(['/cartelera']);
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

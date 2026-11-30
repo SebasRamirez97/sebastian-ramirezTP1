@@ -20,15 +20,17 @@ export class CrearFuncionComponent implements OnInit {
   private peliculasService = inject(PeliculasService);
 
   funcionForm!: FormGroup;
-  
+
   peliculas = signal<Pelicula[]>([]);
   formatos = signal<FormatoSala[]>(['2D', '3D', '4D', '5D']);
   idiomas = signal<string[]>(['Castellano', 'Subtitulada']); // 👈 Opciones de idioma
-  
+
   cargando = signal<boolean>(false);
   mensajeExito = signal<string | null>(null);
   mensajeError = signal<string | null>(null);
 
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
   // Variable auxiliar para almacenar la fecha que emite el SelectorFechaComponent (Formato YYYY-MM-DD o similar)
   private fechaSeleccionadaStr: string = '';
 
@@ -47,7 +49,7 @@ export class CrearFuncionComponent implements OnInit {
       pelicula_id: ['', [Validators.required]],
       formato: ['2D', [Validators.required]],
       idioma: ['Castellano', [Validators.required]], // 👈 Nuevo campo idioma
-      hora_inicio: ['18:00', [Validators.required]],   // 👈 Hora separada para combinar con la fecha
+      hora_inicio: ['18:00', [Validators.required]], // 👈 Hora separada para combinar con la fecha
       precio_pesos: [0, [Validators.required, Validators.min(0)]],
       precio_puntos: [0, [Validators.required, Validators.min(0)]],
     });
@@ -115,8 +117,6 @@ export class CrearFuncionComponent implements OnInit {
     return fecha;
   }
 
-
-
   trackByPelicula(index: number, pelicula: Pelicula): string | undefined {
     return pelicula.id;
   }
@@ -169,7 +169,7 @@ export class CrearFuncionComponent implements OnInit {
       const nuevaFuncion = await this.funcionesService.crearFuncion(dto);
 
       this.mensajeExito.set(
-        `¡Función creada con éxito! Se le asignó automáticamente la sala ID: ${nuevaFuncion.sala_id}.`
+        `¡Función creada con éxito! Se le asignó automáticamente la sala ID: ${nuevaFuncion.sala_id}.`,
       );
       this.funcionForm.patchValue({
         formato: '2D',
@@ -186,9 +186,24 @@ export class CrearFuncionComponent implements OnInit {
   }
 
   onCancelar(): void {
-    this.funcionForm.reset({ formato: '2D', idioma: 'Castellano', hora_inicio: '18:00', precio_pesos: 0, precio_puntos: 0 });
+    this.funcionForm.reset({
+      formato: '2D',
+      idioma: 'Castellano',
+      hora_inicio: '18:00',
+      precio_pesos: 0,
+      precio_puntos: 0,
+    });
     this.mensajeExito.set(null);
     this.mensajeError.set(null);
     this.fechaSeleccionadaStr = '';
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

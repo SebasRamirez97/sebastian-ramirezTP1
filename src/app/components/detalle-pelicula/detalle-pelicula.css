@@ -1,236 +1,453 @@
-.container-detalle {
-  max-width: 900px;
-  margin: 20px auto;
-  padding: 25px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
 }
 
-.panel-admin {
+.detalle-page-wrapper {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
+}
+
+.container-detalle {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 26px;
+  box-sizing: border-box;
+  background-color: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+}
+
+.seccion-volver {
+  margin-bottom: 18px;
+}
+
+.btn-volver {
+  background-color: #1f1f25;
+  color: #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 8px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-volver:hover {
+  background-color: #2b2b33;
+  border-color: rgba(220, 30, 28, 0.55);
+  color: #ffffff;
+}
+
+.acciones-admin {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.acciones-edicion-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 /* Disposición Superior de dos columnas */
 .seccion-superior {
   display: flex;
-  gap: 30px;
-  margin-bottom: 25px;
+  gap: 28px;
+  margin-bottom: 26px;
 }
 
 .columna-izquierda {
   width: 260px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
 }
 
 .poster {
   width: 100%;
-  border-radius: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   object-fit: cover;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+.archivo-seleccionado,
+.fecha-configurada {
+  color: #b8b8c2;
+  margin-top: 4px;
+  display: block;
+  font-size: 0.82rem;
 }
 
 .columna-derecha {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
 }
 
 .titulo-pelicula {
-  margin: 0 0 10px 0;
-  font-size: 2rem;
-  color: #111;
+  margin: 0 0 12px;
+  font-size: 1.95rem;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .dato {
-  font-size: 1.05rem;
-  margin: 4px 0;
-  color: #333;
+  font-size: 1rem;
+  margin: 6px 0;
+  color: #d4d4de;
+  line-height: 1.45;
+}
+
+.dato strong {
+  color: #ffffff;
 }
 
 /* Edición */
 .campo-edicion {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 10px;
 }
 
 .campo-edicion label {
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: #555;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f3f4f6;
 }
 
-.campo-edicion input, .campo-edicion select, .campo-edicion textarea {
-  padding: 8px 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font-size: 0.95rem;
+.campo-edicion input[type='text'],
+.campo-edicion input[type='number'],
+.campo-edicion select,
+.campo-edicion textarea {
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  font-size: 0.94rem;
   width: 100%;
   box-sizing: border-box;
-  background-color: #fff;
+  background-color: #1f1f25;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.campo-edicion input[type='file'] {
+  color: #d4d4de;
+  font-size: 0.86rem;
+}
+
+.campo-edicion input:focus,
+.campo-edicion select:focus,
+.campo-edicion textarea:focus {
+  border-color: #dc1e1c;
+  background-color: #25252d;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
+}
+
+.campo-edicion select option {
+  background-color: #16161a;
+  color: #ffffff;
+}
+
+.caja-preventa-edicion {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background-color: #1c1c22;
+}
+
+.check-preventa-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.aviso-preventa-error,
+.error-edicion {
+  color: #ff7a78;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-top: 6px;
+  display: block;
+}
+
+.subcampos-preventa {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sublabel-preventa {
+  display: block;
+  font-size: 0.86rem;
+  margin-bottom: 4px;
+}
+
+.puntaje-box {
+  margin-top: 4px;
 }
 
 .nota-no-editable {
-  color: #888;
+  color: #9ca3af;
   font-size: 0.8rem;
   font-style: italic;
+  display: block;
+  margin-top: 4px;
 }
 
 /* Sinopsis */
 .seccion-sinopsis {
-  border-top: 1px solid #eee;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 20px;
-  margin-bottom: 25px;
+  margin-bottom: 24px;
+}
+
+.seccion-sinopsis h3 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  color: #ffffff;
 }
 
 .texto-sinopsis {
-  line-height: 1.6;
-  color: #444;
-  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #d4d4de;
+  font-size: 1rem;
+  margin: 0;
 }
 
 /* Botón Funciones */
 .seccion-boton-funciones {
   text-align: center;
-  margin: 30px 0;
+  margin: 28px 0;
 }
 
 .btn-funciones {
-  background-color: #e63946;
-  color: white;
-  padding: 14px 28px;
-  font-size: 1.1rem;
-  font-weight: bold;
+  background-color: #dc1e1c;
+  color: #ffffff;
+  padding: 13px 26px;
+  font-size: 1.05rem;
+  font-weight: 700;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: 0 6px 18px rgba(220, 30, 28, 0.32);
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
 .btn-funciones:hover {
-  background-color: #d62828;
-}
-
-/* Reseñas */
-.seccion-resenas {
-  border-top: 1px solid #eee;
-  padding-top: 20px;
-}
-
-.sin-resenas {
-  color: #777;
-  font-style: italic;
-  margin-top: 10px;
+  background-color: #b91614;
+  transform: translateY(-1px);
 }
 
 /* Botones de Admin */
-.btn-editar { background: #3b82f6; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-.btn-guardar { background: #10b981; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-.btn-cancelar { background: #6b7280; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-.btn-eliminar { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; margin-left: auto; }
-
-.loading {
-  text-align: center;
-  padding: 40px;
-  font-size: 1.1rem;
-  color: #666;
-}
-
-.seccion-volver {
-  margin-bottom: 15px;
-}
-
-.btn-volver {
-  background-color: #f0f0f0;
-  color: #333;
-  border: 1px solid #ccc;
-  padding: 8px 16px;
-  border-radius: 6px;
+.btn-editar {
+  background-color: #1f1f25;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: bold;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-editar:hover {
+  background-color: #2b2b33;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-guardar {
+  background-color: #10b981;
+  color: #0d0d0f;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
-.btn-volver:hover {
-  background-color: #e0e0e0;
+.btn-guardar:hover:not(:disabled) {
+  background-color: #34d399;
+}
+
+.btn-cancelar {
+  background-color: #1f1f25;
+  color: #d4d4de;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 9px 16px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-cancelar:hover:not(:disabled) {
+  background-color: #2b2b33;
+  color: #ffffff;
+}
+
+.btn-eliminar {
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff7a78;
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: auto;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-eliminar:hover {
+  background-color: #dc1e1c;
+  color: #ffffff;
+}
+
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 16px;
+}
+
+.spinner-mc {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #dc1e1c;
+  border-radius: 50%;
+  animation: girarMc 0.75s linear infinite;
+}
+
+@keyframes girarMc {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  text-align: center;
+  margin: 0;
+  font-size: 1.05rem;
+  color: #b8b8c2;
 }
 
 /* ==========================================
-   🌟 SECCIÓN DE RESEÑAS Y OPINIONES (PRO)
+   🌟 SECCIÓN DE RESEÑAS Y OPINIONES
    ========================================== */
 .seccion-resenas {
-  border-top: 2px solid #f1f5f9;
-  padding-top: 25px;
-  margin-top: 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 24px;
+  margin-top: 24px;
 }
 
 .header-resenas-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 18px;
 }
 
 .header-resenas-row h3 {
-  font-size: 1.4rem;
-  color: #1e293b;
+  font-size: 1.35rem;
+  color: #ffffff;
   margin: 0;
   font-weight: 700;
 }
 
 .btn-dejar-resena {
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: white;
+  background-color: #dc1e1c;
+  color: #ffffff;
   border: none;
   padding: 10px 18px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.92rem;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
-  transition: all 0.2s ease;
+  box-shadow: 0 6px 16px rgba(220, 30, 28, 0.28);
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
 .btn-dejar-resena:hover {
+  background-color: #b91614;
   transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(16, 185, 129, 0.35);
 }
 
 /* Tarjeta desplegable para escribir reseña */
 .form-resena-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background-color: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   padding: 20px;
-  margin-bottom: 25px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-  animation: fadeIn 0.3s ease-in-out;
+  margin-bottom: 24px;
+  animation: fadeIn 0.25s ease-in-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .form-resena-titulo {
-  font-weight: 600;
-  font-size: 1rem;
-  color: #334155;
-  margin-bottom: 10px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #f3f4f6;
+  margin: 0 0 10px;
 }
 
-/* Selector de estrellas interactivo */
 .estrellas-selector {
-  font-size: 2rem;
-  color: #cbd5e1;
+  font-size: 1.9rem;
+  color: #4b5563;
   cursor: pointer;
   margin-bottom: 14px;
   display: flex;
@@ -243,65 +460,71 @@
 }
 
 .estrella-opcion:hover {
-  transform: scale(1.2);
+  transform: scale(1.18);
 }
 
 .estrella-opcion.activa {
-  color: #fbbf24; /* Dorado brillante */
-  text-shadow: 0 2px 4px rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+  text-shadow: 0 2px 6px rgba(251, 191, 36, 0.35);
 }
 
 .puntaje-texto-label {
-  font-size: 0.9rem;
-  color: #64748b;
+  font-size: 0.88rem;
+  color: #b8b8c2;
   margin-left: 10px;
   font-weight: 500;
 }
 
-/* Fila del formulario (Textarea + Botón) */
+.puntaje-texto-label strong {
+  color: #ffffff;
+}
+
 .form-resena-body-row {
   display: flex;
-  gap: 15px;
+  gap: 14px;
   align-items: flex-end;
 }
 
 .textarea-comentario {
   flex: 1;
   padding: 12px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  font-size: 0.94rem;
   font-family: inherit;
-  background: #ffffff;
-  color: #1e293b;
+  background-color: #16161a;
+  color: #ffffff;
   resize: vertical;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.textarea-comentario::placeholder {
+  color: #8e8e9c;
 }
 
 .textarea-comentario:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  border-color: #dc1e1c;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
 }
 
 .btn-publicar-resena {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  color: white;
+  background-color: #dc1e1c;
+  color: #ffffff;
   border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
+  padding: 12px 22px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.94rem;
   height: fit-content;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.12s ease;
   white-space: nowrap;
 }
 
 .btn-publicar-resena:hover {
+  background-color: #b91614;
   transform: translateY(-1px);
-  box-shadow: 0 6px 15px rgba(59, 130, 246, 0.35);
 }
 
 /* Listado de Tarjetas de Reseñas */
@@ -312,26 +535,27 @@
 }
 
 .resena-item {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-left: 5px solid #3b82f6;
+  background-color: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 4px solid #dc1e1c;
   padding: 16px 20px;
   border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .resena-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  border-color: rgba(220, 30, 28, 0.55);
 }
 
 .resena-header-info {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.9rem;
-  color: #64748b;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #9ca3af;
   margin-bottom: 8px;
 }
 
@@ -340,31 +564,31 @@
   align-items: center;
   gap: 8px;
   font-weight: 700;
-  color: #1e293b;
+  color: #ffffff;
 }
 
-/* Avatar de inicial decorativo para el autor */
 .avatar-inicial {
   width: 28px;
   height: 28px;
-  background-color: #e0f2fe;
-  color: #0369a1;
-  font-weight: bold;
+  background-color: rgba(220, 30, 28, 0.2);
+  color: #ff7a78;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-weight: 800;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .resena-fecha {
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: #9ca3af;
 }
 
 .resena-estrellas {
   font-size: 1.15rem;
-  color: #cbd5e1;
+  color: #4b5563;
   margin-bottom: 8px;
   letter-spacing: 2px;
 }
@@ -374,68 +598,66 @@
 }
 
 .resena-comentario {
-  color: #475569;
+  color: #d4d4de;
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   line-height: 1.5;
 }
 
-/* Caja para cuando no hay reseñas */
 .sin-resenas-box {
-  background: #f8fafc;
-  border: 2px dashed #cbd5e1;
+  background-color: #1c1c22;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
   border-radius: 10px;
-  padding: 25px;
+  padding: 24px;
   text-align: center;
 }
 
 .sin-resenas {
-  color: #64748b;
-  font-style: normal;
+  color: #b8b8c2;
   font-weight: 500;
   margin: 0;
   font-size: 0.95rem;
 }
 
 /* ==========================================
-   🌟 ESTILOS PARA EDICIÓN DINÁMICA DE GÉNEROS
+   🌟 EDICIÓN DINÁMICA DE GÉNEROS
    ========================================== */
 .contenedor-generos-edicion {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  background-color: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
   padding: 12px;
 }
 
 .chip-genero-edicion {
   display: flex;
   align-items: center;
-  background: #ffffff;
-  border: 1px solid #94a3b8;
-  border-radius: 20px;
+  background-color: #27272f;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
   padding: 4px 8px 4px 12px;
   gap: 6px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .input-chip-genero {
   border: none !important;
   background: transparent !important;
+  box-shadow: none !important;
   padding: 2px 0 !important;
-  font-size: 0.9rem !important;
+  font-size: 0.88rem !important;
   font-weight: 600;
-  color: #1e293b;
+  color: #ffffff;
   width: 110px;
   outline: none;
 }
 
 .btn-eliminar-chip {
-  background: #fee2e2;
-  color: #dc2626;
+  background-color: rgba(220, 30, 28, 0.22);
+  color: #ff7a78;
   border: none;
   width: 22px;
   height: 22px;
@@ -446,27 +668,153 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-eliminar-chip:hover {
-  background: #dc2626;
+  background-color: #dc1e1c;
   color: #ffffff;
 }
 
 .btn-agregar-genero {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px dashed #38bdf8;
+  background-color: rgba(220, 30, 28, 0.16);
+  color: #ff7a78;
+  border: 1px dashed rgba(220, 30, 28, 0.55);
   padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-agregar-genero:hover {
-  background: #bae6fd;
-  color: #03588c;
+  background-color: #dc1e1c;
+  color: #ffffff;
+}
+
+/* Modales de aviso y confirmación */
+.mc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mc-modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: #16161a;
+  color: #ffffff;
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.mc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mc-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.mc-modal-close {
+  background: transparent;
+  border: none;
+  color: #b8b8c2;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.mc-modal-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mc-modal-body {
+  margin: 12px 0 18px;
+  color: #d4d4de;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.mc-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mc-modal-footer-gap {
+  gap: 10px;
+}
+
+.btn-modal-ok,
+.btn-modal-confirm {
+  background-color: #dc1e1c;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-modal-ok:hover,
+.btn-modal-confirm:hover {
+  background-color: #b91614;
+}
+
+.btn-modal-cancel {
+  background-color: #1f1f25;
+  color: #d4d4de;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-modal-cancel:hover {
+  background-color: #2b2b33;
+  color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .container-detalle {
+    padding: 18px;
+  }
+
+  .seccion-superior {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .columna-izquierda {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .form-resena-body-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

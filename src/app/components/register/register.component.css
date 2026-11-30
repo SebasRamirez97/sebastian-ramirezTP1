@@ -1,58 +1,208 @@
+.register-page {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 16px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, #5c0d10 0%, #2d0608 55%, #160304 100%);
+}
+
 .register-container {
+  width: 100%;
   max-width: 500px;
-  margin: 40px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background-color: #fafafa;
+  padding: 28px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 14px;
+  background-color: #16161a;
+  color: #ffffff;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
+}
+
+.brand-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.brand-tag {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
 }
 
 h2 {
+  margin: 0;
   text-align: center;
-  color: #2c3e50;
+  color: #ffffff;
+  font-size: 1.5rem;
+}
+
+.brand-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #b8b8c2;
 }
 
 .form-group {
-  margin: 15px 0;
+  margin: 14px 0;
 }
 
 label {
   display: block;
-  margin-bottom: 5px;
-  font-weight: bold;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #f3f4f6;
 }
 
 input {
   width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background-color: #1f1f25;
+  color: #ffffff;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input::placeholder {
+  color: #8c8c9a;
+}
+
+input:focus {
+  outline: none;
+  border-color: #dc1e1c;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.22);
 }
 
 button {
   width: 100%;
-  padding: 10px;
-  margin-top: 15px;
-  background-color: #27ae60;
-  color: white;
+  padding: 11px 14px;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
 }
 
-button:hover {
-  background-color: #219150;
+button:active {
+  transform: scale(0.99);
 }
+
+.btn-primary {
+  margin-top: 14px;
+  background-color: #dc1e1c;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: #b91614;
+}
+
+.btn-atras {
+  margin-top: 10px;
+  background-color: #26262f;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.btn-atras:hover {
+  background-color: #32323e;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
 .error {
-  color: #e63946; /* Color rojo */
-  font-size: 0.85rem;
-  margin-top: 4px;
-  margin-bottom: 8px;
+  color: #ff6b69;
+  font-size: 0.84rem;
+  margin-top: 5px;
   font-weight: 500;
 }
 
-/* (Opcional) Resalta el borde de los inputs cuando son inválidos y fueron tocados */
 input.ng-invalid.ng-touched {
-  border: 1px solid #e63946;
+  border-color: #ff6b69;
   outline: none;
+}
+
+/* Modal de avisos */
+.register-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.register-modal-card {
+  width: 100%;
+  max-width: 390px;
+  background: #16161a;
+  color: #ffffff;
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.register-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.register-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.register-modal-close {
+  width: auto;
+  padding: 4px 8px;
+  background: transparent;
+  color: #b8b8c2;
+  font-size: 1rem;
+}
+
+.register-modal-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.register-modal-body {
+  margin: 12px 0 18px;
+  color: #d4d4de;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.register-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-modal-ok {
+  width: auto;
+  margin-top: 0;
+  padding: 8px 18px;
 }

@@ -1,19 +1,24 @@
 <div class="asientos-container">
   <!-- Cabecera con título y botón de regreso -->
   <div class="header-asientos">
-    <button class="btn btn-secundario" (click)="volverAFunciones()">⬅ Volver a Funciones</button>
-    <h2>🎟️ Selecciona tus Asientos</h2>
+    <button type="button" class="btn-secundario-mc" (click)="volverAFunciones()">⬅ Volver a Funciones</button>
+    <div class="header-titulo-grupo">
+      <span class="header-badge">MARKACINE MAÑANATS · MAPA DE SALA</span>
+      <h2>🎟️ Selecciona tus Asientos</h2>
+    </div>
   </div>
 
   <!-- Timer de 15 minutos si el usuario tiene turno notificado para esta función -->
   <app-timer-lista-espera [funcionId]="funcionId()" />
-  
+
   <div *ngIf="enPreventaActiva()" class="alerta-preventa">
-  🎟️ <strong>Preventa anticipada:</strong> los precios ya incluyen un recargo del
-  <strong>{{ porcentajePreventa() }}%</strong> por compra anticipada antes del estreno.
-</div>
+    🎟️ <strong>Preventa anticipada:</strong> los precios ya incluyen un recargo del
+    <strong>{{ porcentajePreventa() }}%</strong> por compra anticipada antes del estreno.
+  </div>
+
   <!-- Estado de carga con *ngIf / *ngElse -->
-  <div *ngIf="cargando(); else contenidoSala">
+  <div *ngIf="cargando(); else contenidoSala" class="loading-box">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando mapa de la sala...</p>
   </div>
 
@@ -45,6 +50,7 @@
       <label>¿Cuántas entradas deseas comprar?</label>
       <div class="controles-cantidad">
         <button
+          type="button"
           class="btn-cantidad"
           (click)="cambiarCantidad(-1)"
           [disabled]="cantidadPermitida() <= 1"
@@ -52,7 +58,7 @@
           ➖
         </button>
         <span class="numero-cantidad">{{ cantidadPermitida() }}</span>
-        <button class="btn-cantidad" (click)="cambiarCantidad(1)">➕</button>
+        <button type="button" class="btn-cantidad" (click)="cambiarCantidad(1)">➕</button>
       </div>
     </div>
 
@@ -60,66 +66,71 @@
     <div class="pantalla-cine">PANTALLA</div>
 
     <!-- Cuadrícula de Asientos con Distribución de Pasillos y Bloques -->
-    <div class="sala-grid">
-      <div
-        *ngFor="let fila of filas(); trackBy: trackByFila"
-        class="fila-container"
-        [ngClass]="{
-          'fila-discapacitados': fila === 'J-K',
-          'fila-vip': esVip(fila),
-        }"
-      >
-        <span class="letra-fila">
-          {{ fila }}
-          <span *ngIf="esVip(fila)" class="etiqueta-vip-fila">VIP</span>
-        </span>
+    <div class="sala-wrapper">
+      <div class="sala-grid">
+        <div
+          *ngFor="let fila of filas(); trackBy: trackByFila"
+          class="fila-container"
+          [ngClass]="{
+            'fila-discapacitados': fila === 'J-K',
+            'fila-vip': esVip(fila),
+          }"
+        >
+          <span class="letra-fila">
+            {{ fila }}
+            <span *ngIf="esVip(fila)" class="etiqueta-vip-fila">VIP</span>
+          </span>
 
-        <!-- Contenedor de los 3 bloques de la fila -->
-        <div class="bloques-asientos">
-          <!-- Bloque Izquierdo -->
-          <div class="bloque columna-izquierda">
-            <button
-              *ngFor="let num of obtenerBloquesFila(fila).izquierda; trackBy: trackByNum"
-              class="btn-asiento"
-              [ngClass]="obtenerObjetoClases(fila, num)"
-              [disabled]="isAsientoDeshabilitado(fila, num)"
-              (click)="seleccionarAsiento(fila, num)"
-              title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
-            >
-              {{ num }}
-            </button>
-          </div>
+          <!-- Contenedor de los 3 bloques de la fila -->
+          <div class="bloques-asientos">
+            <!-- Bloque Izquierdo -->
+            <div class="bloque columna-izquierda">
+              <button
+                type="button"
+                *ngFor="let num of obtenerBloquesFila(fila).izquierda; trackBy: trackByNum"
+                class="btn-asiento"
+                [ngClass]="obtenerObjetoClases(fila, num)"
+                [disabled]="isAsientoDeshabilitado(fila, num)"
+                (click)="seleccionarAsiento(fila, num)"
+                title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
+              >
+                {{ num }}
+              </button>
+            </div>
 
-          <div class="pasillo"></div>
+            <div class="pasillo"></div>
 
-          <!-- Bloque Central -->
-          <div class="bloque columna-centro">
-            <button
-              *ngFor="let num of obtenerBloquesFila(fila).centro; trackBy: trackByNum"
-              class="btn-asiento"
-              [ngClass]="obtenerObjetoClases(fila, num)"
-              [disabled]="isAsientoDeshabilitado(fila, num)"
-              (click)="seleccionarAsiento(fila, num)"
-              title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
-            >
-              {{ num }}
-            </button>
-          </div>
+            <!-- Bloque Central -->
+            <div class="bloque columna-centro">
+              <button
+                type="button"
+                *ngFor="let num of obtenerBloquesFila(fila).centro; trackBy: trackByNum"
+                class="btn-asiento"
+                [ngClass]="obtenerObjetoClases(fila, num)"
+                [disabled]="isAsientoDeshabilitado(fila, num)"
+                (click)="seleccionarAsiento(fila, num)"
+                title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
+              >
+                {{ num }}
+              </button>
+            </div>
 
-          <div class="pasillo"></div>
+            <div class="pasillo"></div>
 
-          <!-- Bloque Derecho -->
-          <div class="bloque columna-derecha">
-            <button
-              *ngFor="let num of obtenerBloquesFila(fila).derecha; trackBy: trackByNum"
-              class="btn-asiento"
-              [ngClass]="obtenerObjetoClases(fila, num)"
-              [disabled]="isAsientoDeshabilitado(fila, num)"
-              (click)="seleccionarAsiento(fila, num)"
-              title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
-            >
-              {{ num }}
-            </button>
+            <!-- Bloque Derecho -->
+            <div class="bloque columna-derecha">
+              <button
+                type="button"
+                *ngFor="let num of obtenerBloquesFila(fila).derecha; trackBy: trackByNum"
+                class="btn-asiento"
+                [ngClass]="obtenerObjetoClases(fila, num)"
+                [disabled]="isAsientoDeshabilitado(fila, num)"
+                (click)="seleccionarAsiento(fila, num)"
+                title="Fila {{ fila }} Asiento {{ num }}{{ esVip(fila) ? ' (VIP)' : ' (General)' }} - ${{ obtenerPrecioUnitarioAsientoPesos(fila) | number : '1.0-2' }}"
+              >
+                {{ num }}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -162,15 +173,12 @@
           </p>
         </div>
 
-        <div
-          class="botones-acciones-compra"
-          style="display: flex; gap: 10px; justify-content: center; margin-top: 15px"
-        >
-          <button class="btn btn-secundario" (click)="irAlCandyBar()">
+        <div class="botones-acciones-compra">
+          <button type="button" class="btn-secundario-mc" (click)="irAlCandyBar()">
             🍿 Agregar Snacks (Candy Bar)
           </button>
 
-          <button class="btn btn-primary btn-pagar" (click)="procederAlPago()">
+          <button type="button" class="btn-pagar-mc" (click)="procederAlPago()">
             Ir a Pagar / Resumen 🛒
           </button>
         </div>

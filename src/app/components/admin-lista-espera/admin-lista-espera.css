@@ -1,30 +1,173 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
+.admin-espera-wrapper {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
+}
+
 .admin-espera-card {
-  border: 1px solid #e2e8f0;
+  max-width: 1040px;
+  margin: 0 auto;
+  background-color: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-sizing: border-box;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.espera-header {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.admin-espera-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.espera-subtitulo {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #b8b8c2;
+}
+
+.tabla-responsive {
+  overflow-x: auto;
   border-radius: 10px;
-  padding: 1rem;
-  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .tabla-espera {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 0.5rem;
+  color: #ffffff;
+  font-size: 0.92rem;
 }
 
 .tabla-espera th,
 .tabla-espera td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 13px 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .tabla-espera th {
-  background: #f9fafb;
-  font-size: 0.85rem;
-  color: #374151;
+  background-color: #1f1f25;
+  color: #f3f4f6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid rgba(220, 30, 28, 0.55);
 }
 
+.tabla-espera tbody tr:hover {
+  background-color: rgba(220, 30, 28, 0.1);
+}
+
+.tabla-espera tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pelicula-col {
+  color: #ffffff;
+  white-space: normal;
+  min-width: 150px;
+}
+
+.sala-col {
+  color: #d4d4de;
+}
+
+.horario-tag {
+  color: #ff7a78;
+  font-weight: 600;
+}
+
+.pill-espera {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #f3f4f6;
+}
+
+.pill-notificados {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background-color: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fbbf24;
+}
+
+.total-col {
+  color: #ff7a78;
+  font-size: 0.98rem;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 16px;
+}
+
+.spinner-mc {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #dc1e1c;
+  border-radius: 50%;
+  animation: girarMc 0.75s linear infinite;
+}
+
+@keyframes girarMc {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.texto-estado,
 .texto-vacio {
-  color: #6b7280;
+  color: #9ca3af;
   margin: 0;
+  font-size: 0.95rem;
 }

@@ -1,5 +1,9 @@
 <div class="admin-container">
-  <h2>Crear Nueva Función de Cine</h2>
+  <header class="form-header">
+    <span class="header-badge">MARKACINE MAÑANATS</span>
+    <h2>🍿 Crear Nueva Función de Cine</h2>
+    <p class="form-subtitulo">Programá una función seleccionando película, formato, horario y precios base.</p>
+  </header>
 
   <!-- Alertas de Feedback usando *ngIf -->
   <div *ngIf="mensajeExito()" class="alert alert-success">
@@ -11,7 +15,6 @@
   </div>
 
   <form [formGroup]="funcionForm" (ngSubmit)="onSubmit()" class="form-funcion">
-    
     <!-- Selección de Película -->
     <div class="form-group">
       <label for="pelicula_id">Película:</label>
@@ -21,7 +24,7 @@
           {{ pelicula.nombre }} ({{ pelicula.duracion }} min)
         </option>
       </select>
-      
+
       <span *ngIf="funcionForm.get('pelicula_id')?.touched && funcionForm.get('pelicula_id')?.invalid" class="error-text">
         Debe seleccionar una película.
       </span>
@@ -52,10 +55,10 @@
     <!-- Hora de Inicio -->
     <div class="form-group">
       <label for="hora_inicio">Hora de Inicio:</label>
-      <input 
-        type="time" 
-        id="hora_inicio" 
-        formControlName="hora_inicio" 
+      <input
+        type="time"
+        id="hora_inicio"
+        formControlName="hora_inicio"
         class="form-control"
       />
       <span *ngIf="funcionForm.get('hora_inicio')?.touched && funcionForm.get('hora_inicio')?.invalid" class="error-text">
@@ -63,15 +66,14 @@
       </span>
     </div>
 
-    
     <!-- Precio en Pesos -->
     <div class="form-group">
       <label for="precio_pesos">Precio Base (Pesos $):</label>
-      <input 
-        type="number" 
-        id="precio_pesos" 
-        formControlName="precio_pesos" 
-        class="form-control" 
+      <input
+        type="number"
+        id="precio_pesos"
+        formControlName="precio_pesos"
+        class="form-control"
         min="0"
       />
     </div>
@@ -79,26 +81,49 @@
     <!-- Precio en Puntos -->
     <div class="form-group">
       <label for="precio_puntos">Precio Base (Puntos Canjeables):</label>
-      <input 
-        type="number" 
-        id="precio_puntos" 
-        formControlName="precio_puntos" 
-        class="form-control" 
+      <input
+        type="number"
+        id="precio_puntos"
+        formControlName="precio_puntos"
+        class="form-control"
         min="0"
       />
     </div>
 
     <!-- Botones de Acción -->
     <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancelar()">
+        Cancelar
+      </button>
+
       <button type="submit" [disabled]="funcionForm.invalid || cargando()" class="btn-submit">
         <span *ngIf="!cargando(); else textoCargando">Programar Función</span>
         <ng-template #textoCargando>Verificando disponibilidad de sala...</ng-template>
       </button>
-
-      <button type="button" class="btn-cancel" (click)="onCancelar()">
-        Cancelar
-      </button>
     </div>
-
   </form>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

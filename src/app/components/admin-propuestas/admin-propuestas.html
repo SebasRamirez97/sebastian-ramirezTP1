@@ -1,14 +1,23 @@
 <section class="admin-propuestas">
-  <h3>📋 Propuestas de Películas de Clientes</h3>
+  <header class="header-banner">
+    <span class="header-badge">MARKACINE MAÑANATS · ADMINISTRACIÓN</span>
+    <h3>📋 Propuestas de Películas de Clientes</h3>
+    <p class="header-subtitulo">Revisá las sugerencias enviadas por los usuarios y decidí si aprobarlas para crear la película o rechazarlas.</p>
+  </header>
 
   @if (errorMsg(); as err) {
     <div class="err">{{ err }}</div>
   }
 
   @if (cargando()) {
-    <p>Cargando propuestas...</p>
+    <div class="loading-container">
+      <div class="spinner-mc"></div>
+      <p class="texto-estado">Cargando propuestas...</p>
+    </div>
   } @else if (propuestas().length === 0) {
-    <p>No hay propuestas registradas todavía.</p>
+    <div class="empty-card">
+      <p class="texto-estado">No hay propuestas registradas todavía.</p>
+    </div>
   } @else {
     <div class="lista">
       @for (p of propuestas(); track p.id) {
@@ -16,7 +25,7 @@
           <div class="top">
             <div>
               <h4>{{ p.titulo }}</h4>
-              <small>
+              <small class="meta-info">
                 Propuesto por: {{ p.usuario_email || p.usuario_id }} —
                 {{ p.created_at | date: 'dd/MM/yyyy HH:mm' }}
               </small>
@@ -24,8 +33,8 @@
             <span class="estado" [attr.data-estado]="p.estado">{{ p.estado | uppercase }}</span>
           </div>
 
-          <p><strong>Descripción:</strong> {{ p.descripcion }}</p>
-          <p><strong>Explicación / Motivo:</strong> {{ p.motivo }}</p>
+          <p class="campo-texto"><strong>Descripción:</strong> {{ p.descripcion }}</p>
+          <p class="campo-texto"><strong>Explicación / Motivo:</strong> {{ p.motivo }}</p>
 
           @if (p.estado === 'pendiente') {
             <div class="acciones">

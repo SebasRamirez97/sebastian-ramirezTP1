@@ -1,40 +1,127 @@
-/* Contenedor compacto en lugar de ocupar todo el ancho */
 .selector-fecha-wrapper {
   display: flex;
   flex-direction: row;
-  gap: 8px; /* Espacio más sutil entre los selects */
+  gap: 8px;
   width: 100%;
-  max-width: 420px; /* 🌟 Limitamos el ancho para que no se estire demasiado */
-  background-color: transparent; /* Quitamos el fondo pesado para que respire */
-  padding: 0;
-  border: none;
-  box-shadow: none;
+  box-sizing: border-box;
 }
 
-/* Cada campo flex flexible pero controlado */
 .campo-fecha {
   flex: 1;
   min-width: 0;
+  position: relative;
 }
 
 .form-label-custom {
   font-size: 0.8rem;
-  font-weight: 600;
-  color: #6c757d;
-  margin-bottom: 3px;
+  font-weight: 700;
+  color: #ff6b69;
+  margin-bottom: 5px;
   display: block;
 }
 
-.selector-fecha-wrapper .form-select {
+.custom-select-box {
+  position: relative;
   width: 100%;
-  border-radius: 8px;
-  border: 1px solid #ced4da;
-  padding: 7px 10px;
-  font-size: 0.9rem;
-  background-color: #ffffff;
 }
 
-.selector-fecha-wrapper .form-select:focus {
-  border-color: #0d6efd;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+.custom-select-trigger {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 30, 28, 0.55);
+  background-color: #2b090b;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-select-trigger:hover,
+.custom-select-trigger.open {
+  border-color: #dc1e1c;
+  background-color: #3a0c0f;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
+}
+
+.arrow {
+  font-size: 0.78rem;
+  color: #ff6b69;
+}
+
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 999;
+  max-height: 210px;
+  overflow-y: auto;
+  background-color: #16161a;
+  border: 1px solid rgba(220, 30, 28, 0.6);
+  border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
+  padding: 4px;
+  scrollbar-color: #2b2b33 #0d0d0f;
+  scrollbar-width: thin;
+}
+
+.custom-select-menu::-webkit-scrollbar {
+  width: 7px;
+}
+
+.custom-select-menu::-webkit-scrollbar-track {
+  background: #0d0d0f;
+}
+
+.custom-select-menu::-webkit-scrollbar-thumb {
+  background: #2b2b33;
+  border-radius: 6px;
+}
+
+.custom-select-menu::-webkit-scrollbar-thumb:hover {
+  background: #dc1e1c;
+}
+
+.custom-option {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.custom-option:hover:not(:disabled) {
+  background-color: #dc1e1c;
+  color: #ffffff;
+}
+
+.custom-option.selected {
+  background-color: rgba(220, 30, 28, 0.28);
+  color: #ff8a88;
+  font-weight: 700;
+}
+
+.custom-option:disabled {
+  color: #5d5d69;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .selector-fecha-wrapper {
+    flex-direction: column;
+    gap: 10px;
+  }
 }

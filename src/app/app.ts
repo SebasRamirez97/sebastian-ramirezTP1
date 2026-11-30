@@ -22,8 +22,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private authSubscription: { unsubscribe: () => void } | null = null;
   private cancelacionCanalSub: { unsubscribe: () => void } | null = null;
+  private idsNotificadosNavegador = new Set<string>();
 
+  sidebarVisible = signal<boolean>(true);
   avisoCancelacionGlobal = signal<NotificacionCancelacionFuncion | null>(null);
+
+  toggleSidebar(): void {
+    this.sidebarVisible.update((actual) => !actual);
+  }
 
   private activarServiciosUsuario(userId: string): void {
     this.proximamenteService.iniciarMonitoreoGlobal(userId);
@@ -42,6 +48,118 @@ export class AppComponent implements OnInit, OnDestroy {
     this.avisoCancelacionGlobal.set(null);
   }
 
+  private async enriquecerSugerenciasSiFaltan(
+    notif: NotificacionCancelacionFuncion,
+  ): Promise<NotificacionCancelacionFuncion> {
+    if (Array.isArray(notif.funciones_sugeridas) && notif.funciones_sugeridas.length > 0) {
+      return notif;
+    }
+
+    if (!notif.pelicula_id) {
+      return { ...notif, funciones_sugeridas: [] };
+    }
+
+    const ahoraIso = new Date().toISOString();
+    let query = supabase
+      .from('funciones')
+      .select('id, pelicula_id, sala_id, formato, idioma, fecha_inicio, fecha_fin, precio_pesos, precio_puntos')
+      .eq('pelicula_id', notif.pelicula_id)
+      .gt('fecha_inicio', ahoraIso)
+      .order('fecha_inicio', { ascending: true });
+
+    if (notif.funcion_cancelada_id) {
+      query = query.neq('id', notif.funcion_cancelada_id);
+    }
+
+    const { data: funcionesAlt, error } = await query;
+    if (error || !funcionesAlt?.length) {
+      return { ...notif, funciones_sugeridas: [] };
+    }
+
+    const sugerencias: FuncionSugeridaReubicacion[] = [];
+    for (const fn of funcionesAlt) {
+      const { count } = await supabase
+        .from('entradas')
+        .select('id', { count: 'exact', head: true })
+        .eq('funcion_id', fn.id)
+        .neq('estado', 'disponible');
+
+      const ocupados = count ?? 0;
+      const libres = Math.max(0, 518 - ocupados);
+      if (libres > 0) {
+        sugerencias.push({
+          funcion_id: fn.id,
+          pelicula_id: fn.pelicula_id,
+          sala_id: fn.sala_id,
+          formato: fn.formato,
+          idioma: fn.idioma,
+          fecha_inicio: fn.fecha_inicio,
+          fecha_fin: fn.fecha_fin,
+          precio_pesos: Number(fn.precio_pesos ?? 0),
+          precio_puntos: Number(fn.precio_puntos ?? 0),
+          asientos_libres: libres,
+        });
+      }
+    }
+
+    return {
+      ...notif,
+      funciones_sugeridas: sugerencias,
+    };
+  }
+
+  private async mostrarNotificacionNavegador(
+    titulo: string,
+    cuerpo: string,
+    tag: string,
+    onClickCallback?: () => void,
+  ): Promise<void> {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return;
+    }
+
+    let permiso = Notification.permission;
+    if (permiso === 'default') {
+      permiso = await Notification.requestPermission();
+    }
+
+    if (permiso === 'granted') {
+      const notif = new Notification(titulo, {
+        body: cuerpo,
+        tag,
+      });
+
+      notif.onclick = () => {
+        window.focus();
+        notif.close();
+        onClickCallback?.();
+      };
+    }
+  }
+
+  private emitirNotificacionSistemaCancelacion(notif: NotificacionCancelacionFuncion): void {
+    if (!notif?.id || this.idsNotificadosNavegador.has(notif.id)) return;
+    this.idsNotificadosNavegador.add(notif.id);
+
+    const monto = Number(notif.monto_acreditado ?? 0).toFixed(2);
+    const cantSugerencias = Array.isArray(notif.funciones_sugeridas)
+      ? notif.funciones_sugeridas.length
+      : 0;
+    const extraSugerencia =
+      cantSugerencias > 0
+        ? ` Hay ${cantSugerencias} función(es) alternativa(s) para reubicarte.`
+        : '';
+
+    void this.mostrarNotificacionNavegador(
+      '⚠️ Función suspendida — Crédito acreditado',
+      `${notif.motivo}. Se acreditaron $${monto} en tu cuenta.${extraSugerencia}`,
+      `cancelacion-${notif.id}`,
+      () => {
+        this.avisoCancelacionGlobal.set(notif);
+      },
+    );
+  }
+
   private async cargarCancelacionesPendientes(userId: string): Promise<void> {
     const { data, error } = await supabase
       .from('notificaciones_cancelacion_funcion')
@@ -52,7 +170,11 @@ export class AppComponent implements OnInit, OnDestroy {
       .limit(1);
 
     if (!error && data && data.length > 0) {
-      this.avisoCancelacionGlobal.set(data[0] as NotificacionCancelacionFuncion);
+      const notifCompleta = await this.enriquecerSugerenciasSiFaltan(
+        data[0] as NotificacionCancelacionFuncion,
+      );
+      this.avisoCancelacionGlobal.set(notifCompleta);
+      this.emitirNotificacionSistemaCancelacion(notifCompleta);
     }
   }
 
@@ -69,10 +191,12 @@ export class AppComponent implements OnInit, OnDestroy {
           table: 'notificaciones_cancelacion_funcion',
           filter: `usuario_id=eq.${userId}`,
         },
-        (payload) => {
+        async (payload) => {
           const nuevaNotif = payload.new as NotificacionCancelacionFuncion | undefined;
           if (nuevaNotif && !nuevaNotif.leida) {
-            this.avisoCancelacionGlobal.set(nuevaNotif);
+            const notifCompleta = await this.enriquecerSugerenciasSiFaltan(nuevaNotif);
+            this.avisoCancelacionGlobal.set(notifCompleta);
+            this.emitirNotificacionSistemaCancelacion(notifCompleta);
           }
         },
       )

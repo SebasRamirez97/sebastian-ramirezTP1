@@ -1,16 +1,27 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  signal,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { formatearFechaLocal } from '../../utils/fechas.util';
 
 export type ModoRestriccionFecha = 'ninguna' | 'no-futura' | 'no-pasada';
+export type CampoFechaDropdown = 'dia' | 'mes' | 'anio' | null;
 
 @Component({
   selector: 'app-selector-fecha',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './selector-fecha.html',
-  styleUrls: ['./selector-fecha.css']
+  styleUrls: ['./selector-fecha.css'],
 })
 export class SelectorFechaComponent implements OnInit, OnChanges {
   @Input() modoRestriccion: ModoRestriccionFecha = 'ninguna';
@@ -19,6 +30,8 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
   dia: number | null = null;
   mes: number | null = null;
   anio: number | null = null;
+
+  dropdownAbierto = signal<CampoFechaDropdown>(null);
 
   diasDisponibles: number[] = Array.from({ length: 31 }, (_, i) => i + 1);
   maxDias: number = 31;
@@ -35,35 +48,72 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     { id: 9, nombre: '9 - Septiembre' },
     { id: 10, nombre: '10 - Octubre' },
     { id: 11, nombre: '11 - Noviembre' },
-    { id: 12, nombre: '12 - Diciembre' }
+    { id: 12, nombre: '12 - Diciembre' },
   ];
 
   aniosDisponibles: number[] = [];
 
-  ngOnInit() {
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.dropdownAbierto.set(null);
+  }
+
+  ngOnInit(): void {
     this.configurarRangoAnios();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes['modoRestriccion']) {
       this.configurarRangoAnios();
       this.validarYEmitir();
     }
   }
 
-  private configurarRangoAnios() {
+  toggleDropdown(campo: Exclude<CampoFechaDropdown, null>, event: MouseEvent): void {
+    event.stopPropagation();
+    this.dropdownAbierto.set(this.dropdownAbierto() === campo ? null : campo);
+  }
+
+  cerrarDropdown(): void {
+    this.dropdownAbierto.set(null);
+  }
+
+  nombreMesSeleccionado(): string {
+    if (this.mes === null) return '';
+    const encontrado = this.meses.find((m) => Number(m.id) === Number(this.mes));
+    return encontrado ? encontrado.nombre : '';
+  }
+
+  seleccionarDia(d: number): void {
+    if (d > this.maxDias) return;
+    this.dia = d;
+    this.dropdownAbierto.set(null);
+    this.emitirFecha();
+  }
+
+  seleccionarMes(mId: number): void {
+    this.mes = mId;
+    this.dropdownAbierto.set(null);
+    this.onMesChange();
+  }
+
+  seleccionarAnio(a: number): void {
+    this.anio = a;
+    this.dropdownAbierto.set(null);
+    this.onAnioChange();
+  }
+
+  private configurarRangoAnios(): void {
     const hoy = new Date();
     const anioActual = hoy.getFullYear();
 
-    let anioInicio = anioActual + 5; // Permite fechas futuras por defecto si no hay restricción
+    let anioInicio = anioActual + 5;
     let anioFin = anioActual - 120;
 
     if (this.modoRestriccion === 'no-futura') {
-      // Sin fechas futuras: hasta el año actual
       anioInicio = anioActual;
       anioFin = anioActual - 120;
     } else if (this.modoRestriccion === 'no-pasada') {
-      // Sin fechas pasadas: desde el año actual hacia adelante
       anioInicio = anioActual + 5;
       anioFin = anioActual;
     }
@@ -79,11 +129,11 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     }
   }
 
-  onDiaChange() {
+  onDiaChange(): void {
     this.validarYEmitir();
   }
 
-  onMesChange() {
+  onMesChange(): void {
     this.calcularMaxDias();
     if (this.dia !== null && Number(this.dia) > this.maxDias) {
       this.dia = null;
@@ -91,7 +141,7 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     this.validarYEmitir();
   }
 
-  onAnioChange() {
+  onAnioChange(): void {
     this.calcularMaxDias();
     if (this.dia !== null && Number(this.dia) > this.maxDias) {
       this.dia = null;
@@ -99,7 +149,7 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     this.validarYEmitir();
   }
 
-  calcularMaxDias() {
+  calcularMaxDias(): void {
     if (!this.mes) {
       this.maxDias = 31;
       return;
@@ -121,7 +171,7 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
   }
 
   esBisiesto(anio: number): boolean {
-    return (anio % 4 === 0 && anio % 100 !== 0) || (anio % 400 === 0);
+    return (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0;
   }
 
   private obtenerHoyISO(): string {
@@ -153,7 +203,7 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     return `${anioHoy}-${String(mesHoy).padStart(2, '0')}-${String(diaHoy).padStart(2, '0')}`;
   }
 
-  private validarYEmitir() {
+  private validarYEmitir(): void {
     if (!this.dia || !this.mes || !this.anio) return;
 
     const dNum = Number(this.dia);
@@ -173,13 +223,13 @@ export class SelectorFechaComponent implements OnInit, OnChanges {
     this.fechaSeleccionada.emit(fechaLimpia);
   }
 
-  aplicarModoDesdeDirectiva(modo: ModoRestriccionFecha) {
+  aplicarModoDesdeDirectiva(modo: ModoRestriccionFecha): void {
     this.modoRestriccion = modo;
     this.configurarRangoAnios();
     this.validarYEmitir();
   }
 
-  emitirFecha() {
+  emitirFecha(): void {
     this.validarYEmitir();
   }
 }

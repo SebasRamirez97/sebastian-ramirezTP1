@@ -9,7 +9,7 @@ import { ProductosService } from '../../services/productos.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './crear-producto.html',
-  styleUrls: ['./crear-producto.css']
+  styleUrls: ['./crear-producto.css'],
 })
 export class CrearProductoComponent {
   // 🔹 Inyección moderna con inject()
@@ -23,12 +23,15 @@ export class CrearProductoComponent {
 
   categorias = signal<string[]>(['comida', 'bebida', 'juguete', 'ropa']);
 
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
+
   formProducto = new FormGroup({
     nombre: new FormControl('', [Validators.required, Validators.minLength(2)]),
     categoria: new FormControl('', [Validators.required]),
     precio_dinero: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
     precio_puntos: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-    stock_inicial: new FormControl<number>(1, [Validators.required, Validators.min(1)])
+    stock_inicial: new FormControl<number>(1, [Validators.required, Validators.min(1)]),
   });
 
   trackByCategoria(index: number, cat: string): string {
@@ -68,7 +71,7 @@ export class CrearProductoComponent {
         categoria: datos.categoria!,
         precio_dinero: datos.precio_dinero!,
         precio_puntos: datos.precio_puntos!,
-        imagen: urlImagen
+        imagen: urlImagen,
       });
 
       // 2. Si el stock inicial es mayor a 1, clonamos las unidades restantes
@@ -90,5 +93,14 @@ export class CrearProductoComponent {
     this.selectedFile.set(null);
     this.formProducto.reset();
     this.router.navigate(['/candybar']);
+  }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

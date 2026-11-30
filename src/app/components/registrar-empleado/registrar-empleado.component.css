@@ -1,0 +1,329 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
+.registro-container {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  color: #ffffff;
+}
+
+.card-registro {
+  width: 100%;
+  max-width: 620px;
+  background-color: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 14px;
+  padding: 26px;
+  box-sizing: border-box;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+
+.registro-header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.card-registro h2 {
+  margin: 0 0 6px;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.registro-header p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #b8b8c2;
+  line-height: 1.45;
+}
+
+.grid-dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.campo-form {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.campo-form label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f3f4f6;
+  margin-bottom: 7px;
+}
+
+.campo-form input,
+.campo-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: #1f1f25;
+  color: #ffffff;
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.campo-form input::placeholder {
+  color: #8e8e9c;
+}
+
+.campo-form input:focus,
+.campo-form select:focus {
+  border-color: #dc1e1c;
+  background-color: #25252d;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
+}
+
+.campo-form select option {
+  background-color: #16161a;
+  color: #ffffff;
+}
+
+.campo-form select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Selector de rol en rojo + menú desplegable custom sin hover azul */
+.selector-rol-custom {
+  position: relative;
+}
+
+.select-rojo-trigger {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(220, 30, 28, 0.65);
+  background: linear-gradient(145deg, rgba(125, 18, 22, 0.6) 0%, #240406 100%);
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.select-rojo-trigger:hover:not(:disabled),
+.select-rojo-trigger:focus {
+  outline: none;
+  border-color: #dc1e1c;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.35);
+}
+
+.select-rojo-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.flecha-rojo {
+  color: #ff6b69;
+  font-size: 0.75rem;
+}
+
+.select-rojo-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: 10px;
+  background-color: #160304;
+  border: 1px solid #dc1e1c;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.select-rojo-opcion {
+  padding: 9px 12px;
+  border-radius: 7px;
+  color: #f3f4f6;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.select-rojo-opcion:hover {
+  background-color: #dc1e1c;
+  color: #ffffff;
+}
+
+.select-rojo-opcion.seleccionada {
+  background-color: rgba(220, 30, 28, 0.35);
+  border-left: 3px solid #dc1e1c;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.select-rojo-opcion.seleccionada:hover {
+  background-color: #b91614;
+}
+
+.error {
+  color: #ff6b69;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 5px;
+  display: block;
+}
+
+.botones-accion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-primario {
+  background-color: #dc1e1c;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(220, 30, 28, 0.28);
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.btn-primario:hover {
+  background-color: #b91614;
+  transform: translateY(-1px);
+}
+
+.btn-secundario {
+  background-color: #1f1f25;
+  color: #d4d4de;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  padding: 11px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-secundario:hover {
+  background-color: #2b2b33;
+  color: #ffffff;
+}
+
+/* Modal de avisos */
+.mc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.mc-modal-card {
+  width: 100%;
+  max-width: 390px;
+  background: #16161a;
+  color: #ffffff;
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  border-top: 4px solid #dc1e1c;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.mc-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mc-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.mc-modal-close {
+  background: transparent;
+  border: none;
+  color: #b8b8c2;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.mc-modal-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mc-modal-body {
+  margin: 12px 0 18px;
+  color: #d4d4de;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.mc-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-modal-ok {
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .grid-dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}

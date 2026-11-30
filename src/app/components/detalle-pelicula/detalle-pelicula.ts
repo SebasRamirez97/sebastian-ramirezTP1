@@ -33,13 +33,14 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
   cargando = signal<boolean>(true);
   modoEdicion = signal<boolean>(false);
   guardandoCambios = signal<boolean>(false);
+  eliminandoPelicula = signal<boolean>(false);
   errorEdicion = signal<string | null>(null);
 
-  // 🖼️ Archivo nuevo de póster y vista previa
+  // Archivo nuevo de póster y vista previa
   posterArchivoEdicion = signal<File | null>(null);
   posterPreviewUrl = signal<string | null>(null);
 
-  // 🌟 Estados para el manejo de Reseñas
+  // Estados para el manejo de Reseñas
   resenas = signal<any[]>([]);
   usuarioLogueadoId = signal<string | null>(null);
   mostrarFormResena = signal<boolean>(false);
@@ -48,6 +49,20 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
   resenaExistenteId = signal<string | null>(null);
 
   generosEditables = signal<string[]>([]);
+
+  // Modal de aviso y confirmación
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
+  peliculaAEliminar = signal<Pelicula | null>(null);
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
+  }
 
   async ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
@@ -114,12 +129,12 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
     const uId = this.usuarioLogueadoId();
 
     if (!uId) {
-      alert('Debes iniciar sesión como cliente para dejar una reseña.');
+      this.abrirModal('Debes iniciar sesión como cliente para dejar una reseña.', 'Sesión requerida');
       return;
     }
 
     if (!this.comentarioInput().trim()) {
-      alert('El comentario no puede estar vacío.');
+      this.abrirModal('El comentario no puede estar vacío.', 'Campo incompleto');
       return;
     }
 
@@ -139,10 +154,10 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
       this.resenas.set(nuevasResenas);
       this.pelicula.set(peliculaActualizada);
       this.mostrarFormResena.set(false);
-      alert('¡Reseña publicada con éxito!');
+      this.abrirModal('¡Reseña publicada con éxito!', 'Reseña guardada');
     } catch (error: any) {
       console.error('Error al guardar la reseña:', error);
-      alert('No se pudo publicar la reseña.');
+      this.abrirModal('No se pudo publicar la reseña.', 'Error');
     }
   }
 
@@ -312,11 +327,11 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
       this.pelicula.set(actualizada);
       this.limpiarPreviewPoster();
       this.modoEdicion.set(false);
-      alert('¡Película actualizada correctamente!');
+      this.abrirModal('¡Película actualizada correctamente!', 'Cambios guardados');
     } catch (error: any) {
       console.error('Error al actualizar película:', error);
       this.errorEdicion.set(error?.message || 'Error al guardar los cambios.');
-      alert('Error al guardar los cambios.');
+      this.abrirModal('Error al guardar los cambios.', 'Error');
     } finally {
       this.guardandoCambios.set(false);
     }
@@ -336,20 +351,36 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
     });
   }
 
-  async eliminarPelicula() {
+  eliminarPelicula() {
     const p = this.pelicula();
-    if (!p?.id) return;
+    console.log('[DetallePelicula] click eliminarPelicula -> pelicula:', p);
+    if (!p?.id) {
+      console.warn('[DetallePelicula] No hay película o falta id');
+      return;
+    }
+    this.peliculaAEliminar.set(p);
+  }
 
-    const confirmar = confirm(`¿Estás seguro de que deseas eliminar "${p.nombre}"?`);
-    if (confirmar) {
-      try {
-        await this.peliculasService.eliminarPelicula(p.id);
-        alert('Película eliminada con éxito.');
-        this.router.navigate(['/cartelera']);
-      } catch (error) {
-        console.error('Error al eliminar la película:', error);
-        alert('No se pudo eliminar la película.');
-      }
+  cancelarEliminarPelicula(): void {
+    if (this.eliminandoPelicula()) return;
+    this.peliculaAEliminar.set(null);
+  }
+
+  async confirmarEliminarPelicula(): Promise<void> {
+    const p = this.peliculaAEliminar();
+    if (!p?.id || this.eliminandoPelicula()) return;
+
+    this.eliminandoPelicula.set(true);
+    try {
+      await this.peliculasService.eliminarPelicula(p.id);
+      this.peliculaAEliminar.set(null);
+      await this.router.navigate(['/cartelera']);
+    } catch (error) {
+      console.error('[DetallePelicula] Error al eliminar la película:', error);
+      this.peliculaAEliminar.set(null);
+      this.abrirModal('No se pudo eliminar la película.', 'Error');
+    } finally {
+      this.eliminandoPelicula.set(false);
     }
   }
 

@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   imports: [FormsModule],
   standalone: true,
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
+  styleUrls: ['./login.component.css'],
 })
 export class LoginComponent {
   // 🔹 Inyección moderna con inject()
@@ -19,6 +19,9 @@ export class LoginComponent {
   email = signal<string>('');
   password = signal<string>('');
   nombreAnonimo = signal<string>('');
+
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
 
   async login(): Promise<void> {
     try {
@@ -63,4 +66,13 @@ export class LoginComponent {
   irARegistro(): void {
     this.router.navigate(['/register']);
   }
+
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+  this.tituloModal.set(titulo);
+  this.mensajeModal.set(mensaje);
+}
+
+cerrarModal(): void {
+  this.mensajeModal.set(null);
+}
 }

@@ -1,60 +1,218 @@
-.card-cancelacion {
-  border: 1px solid #d0d7de;
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
+.notificaciones-page-wrapper {
+  width: 100%;
+  min-height: 100%;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
+}
+
+.notificaciones-contenedor {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.notificaciones-header {
+  margin-bottom: 22px;
+  padding: 22px 24px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(220, 30, 28, 0.22) 0%, #16161a 60%, #121216 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.notificaciones-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.header-subtitulo {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #b8b8c2;
+  line-height: 1.45;
+}
+
+/* Carga y estados */
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 16px;
+}
+
+.spinner-mc {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #dc1e1c;
+  border-radius: 50%;
+  animation: girarMc 0.75s linear infinite;
+}
+
+@keyframes girarMc {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.estado-info {
+  margin: 0;
+  color: #b8b8c2;
+  font-size: 0.96rem;
+}
+
+.estado-error {
+  padding: 13px 16px;
   border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 14px;
-  background: #fff;
+  background-color: rgba(220, 30, 28, 0.18);
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  color: #ff7a78;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.estado-vacio-box {
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #dc1e1c;
+  border-radius: 14px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.estado-vacio {
+  margin: 0;
+  color: #b8b8c2;
+  font-size: 0.96rem;
+}
+
+/* Lista y tarjetas */
+.lista-notificaciones {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-cancelacion {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 20px 22px;
+  background: #16161a;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.card-cancelacion:hover {
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .card-cancelacion.no-leida {
-  border-left: 4px solid #d97706;
-  background: #fffbeb;
+  border-left: 4px solid #fbbf24;
+  border-color: rgba(251, 191, 36, 0.45);
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.08) 0%, #16161a 55%);
 }
 
 .cabecera {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 14px;
+}
+
+.badge-nuevo {
+  display: inline-block;
+  background-color: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
 }
 
 .cabecera h3 {
-  margin: 0 0 4px;
-  font-size: 1.05rem;
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .motivo {
   margin: 0;
-  color: #4b5563;
+  color: #b8b8c2;
   font-size: 0.92rem;
+  line-height: 1.45;
 }
 
 .badge-credito {
-  background: #dcfce7;
-  color: #166534;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-weight: 800;
+  padding: 7px 12px;
+  border-radius: 8px;
   white-space: nowrap;
   font-size: 0.9rem;
 }
 
 .detalle-fecha {
   font-size: 0.8rem;
-  color: #6b7280;
-  margin: 8px 0 12px;
+  color: #9ca3af;
+  margin: 10px 0 14px;
+}
+
+/* Sugerencias */
+.sugerencias {
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 14px 16px;
 }
 
 .titulo-sugerencias {
-  margin: 0 0 8px;
-  font-weight: 600;
-  font-size: 0.92rem;
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #e5e7eb;
 }
 
 .lista-funciones {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .item-funcion {
@@ -62,10 +220,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s ease;
+}
+
+.item-funcion:hover {
+  border-color: rgba(220, 30, 28, 0.55);
 }
 
 .info-funcion {
@@ -74,56 +237,96 @@
   gap: 10px;
   align-items: center;
   font-size: 0.9rem;
+  color: #d4d4de;
+}
+
+.fecha-funcion {
+  color: #ffffff;
+}
+
+.formato-funcion {
+  color: #b8b8c2;
+  font-size: 0.84rem;
 }
 
 .cupo {
-  color: #047857;
-  font-weight: 500;
+  color: #34d399;
+  font-weight: 700;
+  font-size: 0.84rem;
 }
 
 .btn-reubicar {
-  background: #1d4ed8;
-  color: #fff;
+  background: #dc1e1c;
+  color: #ffffff;
   border: none;
-  border-radius: 6px;
-  padding: 8px 12px;
+  border-radius: 8px;
+  padding: 9px 14px;
   cursor: pointer;
-  font-weight: 500;
+  font-size: 0.86rem;
+  font-weight: 700;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(220, 30, 28, 0.28);
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
 .btn-reubicar:hover {
-  background: #1e40af;
+  background: #b91614;
+  transform: translateY(-1px);
 }
 
 .sin-alternativas {
   font-size: 0.9rem;
-  color: #374151;
-  margin: 8px 0;
+  color: #d4d4de;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 10px 0 0;
+  line-height: 1.45;
 }
 
 .acciones {
-  margin-top: 12px;
+  margin-top: 14px;
   display: flex;
   justify-content: flex-end;
 }
 
 .btn-secundario {
-  background: transparent;
-  border: 1px solid #9ca3af;
-  color: #1f2937;
-  border-radius: 6px;
-  padding: 6px 12px;
+  background: #1f1f25;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
+  border-radius: 8px;
+  padding: 7px 14px;
   cursor: pointer;
   font-size: 0.85rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.estado-error {
-  color: #b91c1c;
+.btn-secundario:hover {
+  background: #2b2b33;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
-.estado-info,
-.estado-vacio {
-  color: #6b7280;
-  font-size: 0.9rem;
+@media (max-width: 720px) {
+  .notificaciones-page-wrapper {
+    padding: 16px 12px 36px;
+  }
+
+  .notificaciones-header,
+  .card-cancelacion {
+    padding: 16px;
+  }
+
+  .cabecera,
+  .item-funcion {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .btn-reubicar {
+    width: 100%;
+    text-align: center;
+  }
 }

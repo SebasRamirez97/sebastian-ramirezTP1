@@ -1,5 +1,9 @@
 <div class="cartelera-container">
-  <h2>🎞️ Mis películas</h2>
+  <header class="header-banner">
+    <span class="header-badge">MARKACINE MAÑANATS · HISTORIAL DE FUNCIONES</span>
+    <h2>🎞️ Mis películas</h2>
+    <p class="header-subtitulo">Consultá las películas que ya viste y calificá cada una con tus estrellas.</p>
+  </header>
 
   <!-- 🌟 BUSCADOR Y PULSADORES DE GÉNERO -->
   <div class="buscador-seccion">
@@ -29,6 +33,7 @@
 
   <!-- Estado de carga -->
   <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando tu historial...</p>
   </div>
 

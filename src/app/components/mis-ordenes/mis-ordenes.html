@@ -1,17 +1,23 @@
 <div class="ordenes-container">
-
-  <div class="header-titulo">
+  <header class="header-titulo">
+    <span class="header-badge">MARKACINE MAÑANATS · ENTRADAS Y RETIROS</span>
     <h2>🎟️ Mis Compras y Órdenes</h2>
     <p>Presenta el código QR o el código de retiro en la entrada del cine o del Candy Bar.</p>
-  </div>
+  </header>
 
   <!-- Mensaje de resultado -->
-  <div *ngIf="mensajeEstado() as msg" class="alerta" [class.alerta-exito]="msg.tipo === 'exito'" [class.alerta-error]="msg.tipo === 'error'">
+  <div
+    *ngIf="mensajeEstado() as msg"
+    class="alerta"
+    [class.alerta-exito]="msg.tipo === 'exito'"
+    [class.alerta-error]="msg.tipo === 'error'"
+  >
     {{ msg.texto }}
   </div>
 
   <!-- Estado de carga con *ngIf / *ngElse -->
   <div *ngIf="cargando(); else contenidoOrdenes" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando tus órdenes...</p>
   </div>
 
@@ -29,8 +35,10 @@
             <span class="badge-cine">
               {{ obtenerAsientosOrden(orden).length > 0 ? 'Cine + Candy' : 'Candy Bar' }}
             </span>
-            <span *ngIf="estaCancelada(orden)" class="badge-cancelada">Cancelada</span>
-            <span *ngIf="estaAprobada(orden)" class="badge-aprobada">Aprobada</span>
+            <div class="badges-estado">
+              <span *ngIf="estaCancelada(orden)" class="badge-cancelada">Cancelada</span>
+              <span *ngIf="estaAprobada(orden)" class="badge-aprobada">Aprobada</span>
+            </div>
           </div>
 
           <div class="ticket-body">
@@ -44,14 +52,20 @@
             </ng-template>
 
             <div class="ticket-detalles">
-              <div *ngIf="obtenerAsientosOrden(orden).length > 0">
-                <div class="detalle-item" *ngIf="obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio">
+              <div *ngIf="obtenerAsientosOrden(orden).length > 0" class="bloque-detalles-cine">
+                <div
+                  class="detalle-item"
+                  *ngIf="obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio"
+                >
                   <span class="label">📅 Fecha</span>
                   <span class="valor">
                     {{ (obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio) | date: 'dd/MM/yyyy' }}
                   </span>
                 </div>
-                <div class="detalle-item" *ngIf="obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio">
+                <div
+                  class="detalle-item"
+                  *ngIf="obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio"
+                >
                   <span class="label">🕒 Hora</span>
                   <span class="valor">
                     {{ (obtenerAsientosOrden(orden)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(orden)[0]?.fecha_inicio) | date: 'HH:mm' }} hs
@@ -94,7 +108,7 @@
           </div>
 
           <div class="ticket-footer">
-            <button (click)="verDetallesOrden(orden)" class="btn-qr-ticket">
+            <button type="button" (click)="verDetallesOrden(orden)" class="btn-qr-ticket">
               🔍 Ver QR y Detalles
             </button>
 
@@ -125,10 +139,20 @@
       <p>Las butacas y productos de esta orden volverán a estar disponibles.</p>
 
       <div class="modal-actions">
-        <button type="button" [disabled]="cancelandoOrden()" (click)="confirmarCancelacionOrden()">
+        <button
+          type="button"
+          class="btn-confirmar-cancelacion"
+          [disabled]="cancelandoOrden()"
+          (click)="confirmarCancelacionOrden()"
+        >
           {{ cancelandoOrden() ? 'Cancelando...' : 'Confirmar cancelación' }}
         </button>
-        <button type="button" [disabled]="cancelandoOrden()" (click)="cerrarModalCancelacion()">
+        <button
+          type="button"
+          class="btn-volver-modal"
+          [disabled]="cancelandoOrden()"
+          (click)="cerrarModalCancelacion()"
+        >
           Volver
         </button>
       </div>
@@ -140,13 +164,16 @@
     <div class="modal-content" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <h3>Pase Digital y Retiro</h3>
-        <button class="btn-cerrar-cruz" (click)="cerrarDetalles()">✕</button>
+        <button type="button" class="btn-cerrar-cruz" (click)="cerrarDetalles()">✕</button>
       </div>
 
       <div class="modal-body">
         <div *ngIf="obtenerAsientosOrden(os).length > 0; else modalSoloCandy">
           <h4>{{ obtenerAsientosOrden(os)[0]?.funciones?.peliculas?.nombre || obtenerAsientosOrden(os)[0]?.pelicula || 'Película' }}</h4>
-          <p class="modal-sub" *ngIf="obtenerAsientosOrden(os)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(os)[0]?.fecha_inicio">
+          <p
+            class="modal-sub"
+            *ngIf="obtenerAsientosOrden(os)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(os)[0]?.fecha_inicio"
+          >
             {{ (obtenerAsientosOrden(os)[0]?.funciones?.fecha_inicio || obtenerAsientosOrden(os)[0]?.fecha_inicio) | date: 'EEEE dd/MM/yyyy - HH:mm' }} hs
           </p>
           <p class="modal-asientos-resumen">
@@ -171,7 +198,10 @@
         </div>
 
         <div class="qr-box">
-          <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + os.codigo_retiro" alt="QR de Orden">
+          <img
+            [src]="'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + os.codigo_retiro"
+            alt="QR de Orden"
+          />
           <p class="qr-instruccion">Presenta este código en la confitería o boletería</p>
           <div class="codigo-respaldo-box">
             <span class="label-respaldo">Código de respaldo:</span>
@@ -181,7 +211,7 @@
       </div>
 
       <div class="modal-footer">
-        <button class="btn-cerrar-modal" (click)="cerrarDetalles()">Cerrar</button>
+        <button type="button" class="btn-cerrar-modal" (click)="cerrarDetalles()">Cerrar</button>
       </div>
     </div>
   </div>

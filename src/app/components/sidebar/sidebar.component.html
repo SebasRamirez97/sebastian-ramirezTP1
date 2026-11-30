@@ -1,81 +1,89 @@
 <aside class="sidebar">
-  <h2>Menú</h2>
-  <ul>
-    <!-- Administrador -->
-    <ng-container *ngIf="rol() === 'admin'">
-      <li><a routerLink="/home">🏠 Inicio</a></li>
-      <li><a routerLink="/cartelera">🎬 Cartelera</a></li>
-      <li><a routerLink="/armar-cartelera">➕ Crear Película</a></li>
-      <li><a routerLink="/crear-funcion">🍿 Crear Función</a></li>
-      <li><a routerLink="/candybar">🍿 Candy Bar</a></li>
-      <li><a routerLink="/lista-funciones">📅 Agenda Funciones</a></li>
-      <li><a routerLink="/gestionar-cupones">🎟️ Gestionar Cupones</a></li>
-      <li><a routerLink="/registrar-empleado">📝 Registrar Empleado</a></li>
-      <li><a routerLink="/proximamente">🎬 Próximamente</a></li>
-      <li><a routerLink="/admin-propuestas">📝 Lista de Propuestas</a></li>
-      <li><a routerLink="/reportes">📊 Reportes</a></li>
-      <li><a routerLink="/dashboard-empleados">👥 Dashboard Empleados</a></li>
-      <li><a routerLink="/admin-lista-espera">👥 Listas espera</a></li>
-    </ng-container>
+  <div class="sidebar-header">
+    <span class="sidebar-brand">MARKACINE</span>
+    <h2>Menú</h2>
+  </div>
 
-    <!-- Empleado (dinámico según rol asignado) -->
-    <ng-container *ngIf="rol() === 'empleado'">
-      <li><a routerLink="/home">🏠 Inicio</a></li>
-
-      <ng-container *ngIf="tienePeliculas()">
-        <li><a routerLink="/cartelera">🎬 Cartelera</a></li>
-        <li><a routerLink="/armar-cartelera">➕ Crear Película</a></li>
-        <li><a routerLink="/crear-funcion">🍿 Crear Función</a></li>
-        <li><a routerLink="/lista-funciones">📅 Agenda Funciones</a></li>
-        <li><a routerLink="/proximamente">🎬 Próximamente</a></li>
+  <nav class="sidebar-nav" aria-label="Navegación principal">
+    <ul>
+      <!-- Administrador -->
+      <ng-container *ngIf="rol() === 'admin'">
+        <li><a routerLink="/home" routerLinkActive="active">🏠 Inicio</a></li>
+        <li><a routerLink="/cartelera" routerLinkActive="active">🎬 Cartelera</a></li>
+        <li><a routerLink="/armar-cartelera" routerLinkActive="active">➕ Crear Película</a></li>
+        <li><a routerLink="/crear-funcion" routerLinkActive="active">🍿 Crear Función</a></li>
+        <li><a routerLink="/candybar" routerLinkActive="active">🍿 Candy Bar</a></li>
+        <li><a routerLink="/lista-funciones" routerLinkActive="active">📅 Agenda Funciones</a></li>
+        <li><a routerLink="/gestionar-cupones" routerLinkActive="active">🎟️ Gestionar Cupones</a></li>
+        <li><a routerLink="/registrar-empleado" routerLinkActive="active">📝 Registrar Empleado</a></li>
+        <li><a routerLink="/proximamente" routerLinkActive="active">🎬 Próximamente</a></li>
+        <li><a routerLink="/admin-propuestas" routerLinkActive="active">📝 Lista de Propuestas</a></li>
+        <li><a routerLink="/reportes" routerLinkActive="active">📊 Reportes</a></li>
+        <li><a routerLink="/dashboard-empleados" routerLinkActive="active">👥 Dashboard Empleados</a></li>
+        <li><a routerLink="/admin-lista-espera" routerLinkActive="active">👥 Listas espera</a></li>
       </ng-container>
 
-      <ng-container *ngIf="tieneCandyBar()">
-        <li><a routerLink="/candybar">🍿 Candy Bar</a></li>
-        <li><a routerLink="/crear-producto">➕ Crear Producto</a></li>
-        <li><a routerLink="/crear-combo">🎁 Crear Combo</a></li>
+      <!-- Empleado (dinámico según rol asignado) -->
+      <ng-container *ngIf="rol() === 'empleado'">
+        <li><a routerLink="/home" routerLinkActive="active">🏠 Inicio</a></li>
+
+        <ng-container *ngIf="tienePeliculas()">
+          <li><a routerLink="/cartelera" routerLinkActive="active">🎬 Cartelera</a></li>
+          <li><a routerLink="/armar-cartelera" routerLinkActive="active">➕ Crear Película</a></li>
+          <li><a routerLink="/crear-funcion" routerLinkActive="active">🍿 Crear Función</a></li>
+          <li><a routerLink="/lista-funciones" routerLinkActive="active">📅 Agenda Funciones</a></li>
+          <li><a routerLink="/proximamente" routerLinkActive="active">🎬 Próximamente</a></li>
+        </ng-container>
+
+        <ng-container *ngIf="tieneCandyBar()">
+          <li><a routerLink="/candybar" routerLinkActive="active">🍿 Candy Bar</a></li>
+          <li><a routerLink="/crear-producto" routerLinkActive="active">➕ Crear Producto</a></li>
+          <li><a routerLink="/crear-combo" routerLinkActive="active">🎁 Crear Combo</a></li>
+        </ng-container>
+
+        <ng-container *ngIf="tienePromociones()">
+          <li><a routerLink="/gestionar-cupones" routerLinkActive="active">🎟️ Gestionar Cupones</a></li>
+        </ng-container>
+
+        <ng-container *ngIf="tieneReportes()">
+          <li><a routerLink="/reportes" routerLinkActive="active">📊 Reportes</a></li>
+        </ng-container>
+
+        <ng-container *ngIf="tieneVerificarOrden()">
+          <li><a routerLink="/verificar-orden" routerLinkActive="active">✅ Verificar Orden</a></li>
+        </ng-container>
       </ng-container>
 
-      <ng-container *ngIf="tienePromociones()">
-        <li><a routerLink="/gestionar-cupones">🎟️ Gestionar Cupones</a></li>
+      <!-- Cliente -->
+      <ng-container *ngIf="rol() === 'cliente'">
+        <li><a routerLink="/home" routerLinkActive="active">🏠 Inicio</a></li>
+        <li><a routerLink="/cartelera" routerLinkActive="active">🎬 Cartelera</a></li>
+        <li><a routerLink="/candybar" routerLinkActive="active">🍿 Candy Bar</a></li>
+        <li><a routerLink="/mis-ordenes" routerLinkActive="active">🎟️ Mis órdenes</a></li>
+        <li><a routerLink="/estado-cliente" routerLinkActive="active">💳 Estado de Cuenta</a></li>
+        <li><a routerLink="/mis-peliculas" routerLinkActive="active">🎬 Mis películas</a></li>
+        <li><a routerLink="/proximamente" routerLinkActive="active">🎬 Próximamente</a></li>
+        <li><a routerLink="/propuesta-cliente" routerLinkActive="active">📝 Proponer película</a></li>
+        <li><a routerLink="/mis-listas-espera" routerLinkActive="active">📝 Mis listas espera</a></li>
       </ng-container>
 
-      <ng-container *ngIf="tieneReportes()">
-        <li><a routerLink="/reportes">📊 Reportes</a></li>
+      <!-- Anónimo -->
+      <ng-container *ngIf="rol() === 'anonimo'">
+        <li><a routerLink="/home" routerLinkActive="active">🏠 Inicio</a></li>
+        <li><a routerLink="/cartelera" routerLinkActive="active">🎬 Ver Cartelera</a></li>
+        <li><a routerLink="/candybar" routerLinkActive="active">🍿 Candy Bar</a></li>
       </ng-container>
-
-      <ng-container *ngIf="tieneVerificarOrden()">
-        <li><a routerLink="/verificar-orden">✅ Verificar Orden</a></li>
-      </ng-container>
-    </ng-container>
-
-    <!-- Cliente -->
-    <ng-container *ngIf="rol() === 'cliente'">
-      <li><a routerLink="/home">🏠 Inicio</a></li>
-      <li><a routerLink="/cartelera">🎬 Cartelera</a></li>
-      <li><a routerLink="/candybar">🍿 Candy Bar</a></li>
-      <li><a routerLink="/mis-ordenes">🎟️ Mis órdenes</a></li>
-      <li><a routerLink="/estado-cliente">💳 Estado de Cuenta</a></li>
-      <li><a routerLink="/mis-peliculas">🎬 Mis películas</a></li>
-      <li><a routerLink="/proximamente">🎬 Próximamente</a></li>
-      <li><a routerLink="/propuesta-cliente">📝 Proponer película</a></li>
-      <li><a routerLink="/mis-listas-espera">📝 Mis listas espera</a></li>
-    </ng-container>
-
-    <!-- Anónimo -->
-    <ng-container *ngIf="rol() === 'anonimo'">
-      <li><a routerLink="/home">🏠 Inicio</a></li>
-      <li><a routerLink="/cartelera">🎬 Ver Cartelera</a></li>
-      <li><a routerLink="/candybar">🍿 Candy Bar</a></li>
-    </ng-container>
-  </ul>
+    </ul>
+  </nav>
 
   <!-- Footer con lógica diferida según el tipo de usuario -->
   <div class="sidebar-footer">
-    <button *ngIf="rol() === 'anonimo'; else botonCerrarSesion" (click)="salirAnonimo()">🚪 Salir</button>
+    <button *ngIf="rol() === 'anonimo'; else botonCerrarSesion" type="button" (click)="salirAnonimo()">
+      🚪 Salir
+    </button>
 
     <ng-template #botonCerrarSesion>
-      <button (click)="cerrarSesion()">🚪 Cerrar sesión</button>
+      <button type="button" (click)="cerrarSesion()">🚪 Cerrar sesión</button>
     </ng-template>
   </div>
 </aside>

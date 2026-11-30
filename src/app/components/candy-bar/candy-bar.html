@@ -1,29 +1,31 @@
 <div class="cartelera-container">
-  <div class="header-section">
-    <div style="display: flex; align-items: center; gap: 15px;">
-      <!-- 🌟 Botón condicional si el usuario viene de seleccionar asientos -->
-      <button *ngIf="tieneAsientosPendientes()" class="btn btn-secundario" (click)="volverASeleccionAsientos()">
+  <header class="header-section">
+    <div class="header-titulo-grupo">
+      <button *ngIf="tieneAsientosPendientes()" type="button" class="btn btn-secundario" (click)="volverASeleccionAsientos()">
         ⬅ Volver a Asientos
       </button>
-      <h2>🍬 Candy Bar - Catálogo</h2>
+      <div>
+        <span class="header-badge">MARKACINE MAÑANATS</span>
+        <h2>🍬 Candy Bar - Catálogo</h2>
+      </div>
     </div>
 
     <div class="acciones-header">
-      <!-- Botones exclusivos para Admin o Empleado -->
-      <button *ngIf="esStaff()" class="btn-crear" routerLink="/crear-combo">
+      <button *ngIf="esStaff()" type="button" class="btn-crear" routerLink="/crear-combo">
         🎁 Nuevo Combo
       </button>
-      <button *ngIf="rol() === 'admin'" class="btn-crear" routerLink="/crear-producto">
+      <button *ngIf="rol() === 'admin'" type="button" class="btn-crear" routerLink="/crear-producto">
         ➕ Nuevo Producto
       </button>
     </div>
-  </div>
+  </header>
 
   <!-- Timer de 15 minutos si el usuario tiene turno notificado para esta función -->
   <app-timer-lista-espera [funcionId]="funcionIdActual()" />
 
   <!-- Contenedor de carga -->
   <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando productos y combos del Candy Bar...</p>
   </div>
 
@@ -31,6 +33,7 @@
     <!-- 🛒 BARRA FLOTANTE PARA IR A PAGAR -->
     <div class="checkout-bar-container">
       <button
+        type="button"
         *appOcultarSiStaff="['empleado','admin']"
         (click)="irAlCheckout()"
         class="btn btn-primary btn-ir-checkout"
@@ -41,7 +44,7 @@
 
     <!-- 🌟 SECCIÓN DESTACADA DE COMBOS ESPECIALES -->
     <section *ngIf="combos().length > 0" class="combos-destacados-section">
-      <h3>⭐ Combos Destacados</h3>
+      <h3 class="seccion-titulo">⭐ Combos Destacados</h3>
       <div class="grid-cartelera">
         <div
           *ngFor="let combo of combos(); trackBy: trackByCombo"
@@ -68,7 +71,7 @@
               </span>
             </p>
             <p class="detalle">💰 <strong>Precio fijo:</strong> ${{ combo.precio_dinero }}</p>
-            <p class="detalle points">✨ <strong>Puntos:</strong> {{ combo.precio_puntos}} pts</p>
+            <p class="detalle points">✨ <strong>Puntos:</strong> {{ combo.precio_puntos }} pts</p>
             <p class="detalle stock" [class.sin-stock]="!combo.habilitado">
               <span *ngIf="combo.habilitado">✅ Disponible ({{ combo.stockDisponible }} armables)</span>
               <span *ngIf="!combo.habilitado">❌ Sin stock disponible</span>
@@ -76,6 +79,7 @@
 
             <div *appOcultarSiStaff="['empleado','admin']" class="contador-container">
               <button
+                type="button"
                 class="btn-control"
                 (click)="cambiarCantidadCombo(combo, -1)"
                 [disabled]="(combo.cantidadDeseada || 0) === 0 || !combo.habilitado"
@@ -84,6 +88,7 @@
               </button>
               <span class="cantidad-texto">{{ combo.cantidadDeseada || 0 }}</span>
               <button
+                type="button"
                 class="btn-control"
                 (click)="cambiarCantidadCombo(combo, 1)"
                 [disabled]="!combo.habilitado || (combo.cantidadDeseada || 0) >= combo.stockDisponible"
@@ -96,63 +101,70 @@
       </div>
     </section>
 
-    <hr *ngIf="combos().length > 0" />
+    <hr *ngIf="combos().length > 0" class="divisor-seccion" />
 
     <!-- 🍿 GRILLA DE PRODUCTOS INDIVIDUALES -->
-    <h3>🍿 Productos Individuales</h3>
-    <div class="grid-cartelera">
-      <div *ngFor="let producto of productos(); trackBy: trackByProducto" class="card-pelicula">
-        <div class="poster-wrapper">
-          <img *ngIf="producto.imagen; else sinImagen" [src]="producto.imagen" [alt]="producto.nombre" class="poster-img">
-          <ng-template #sinImagen>
-            <div class="sin-imagen">Sin imagen</div>
-          </ng-template>
-        </div>
-
-        <div class="card-info">
-          <h3 class="titulo">{{ producto.nombre }}</h3>
-          <p class="detalle">🏷️ <strong>Categoría:</strong> {{ producto.categoria | titlecase }}</p>
-          <p class="detalle">💰 <strong>Precio:</strong> ${{ producto.precio_dinero }}</p>
-          <p class="detalle points">✨ <strong>Puntos:</strong> {{ producto.precio_puntos }} pts</p>
-          <p class="detalle stock" [class.sin-stock]="stockDisponibleIndividual(producto) === 0">
-            📦 <strong>Disponibles:</strong> {{ stockDisponibleIndividual(producto) }} un.
-          </p>
-
-          <div class="contador-container">
-            <button
-              class="btn-control"
-              (click)="cambiarCantidad(producto, -1)"
-              [disabled]="(producto.cantidadDeseada || 0) === 0"
-            >
-              -
-            </button>
-            <span class="cantidad-texto">{{ producto.cantidadDeseada || 0 }}</span>
-            <button
-              class="btn-control"
-              (click)="cambiarCantidad(producto, 1)"
-              [disabled]="(producto.cantidadDeseada || 0) >= stockDisponibleIndividual(producto)"
-            >
-              +
-            </button>
+    <section class="productos-section">
+      <h3 class="seccion-titulo">🍿 Productos Individuales</h3>
+      <div class="grid-cartelera">
+        <div *ngFor="let producto of productos(); trackBy: trackByProducto" class="card-pelicula">
+          <div class="poster-wrapper">
+            <img *ngIf="producto.imagen; else sinImagen" [src]="producto.imagen" [alt]="producto.nombre" class="poster-img">
+            <ng-template #sinImagen>
+              <div class="sin-imagen">Sin imagen</div>
+            </ng-template>
           </div>
 
-          <button *ngIf="rol() === 'admin'" class="btn-agregar-stock" (click)="agregarMasStock(producto)">
-            ➕ Agregar más stock
-          </button>
+          <div class="card-info">
+            <h3 class="titulo">{{ producto.nombre }}</h3>
+            <p class="detalle">🏷️ <strong>Categoría:</strong> {{ producto.categoria | titlecase }}</p>
+            <p class="detalle">💰 <strong>Precio:</strong> ${{ producto.precio_dinero }}</p>
+            <p class="detalle points">✨ <strong>Puntos:</strong> {{ producto.precio_puntos }} pts</p>
+            <p class="detalle stock" [class.sin-stock]="stockDisponibleIndividual(producto) === 0">
+              📦 <strong>Disponibles:</strong> {{ stockDisponibleIndividual(producto) }} un.
+            </p>
+
+            <div class="contador-container">
+              <button
+                type="button"
+                class="btn-control"
+                (click)="cambiarCantidad(producto, -1)"
+                [disabled]="(producto.cantidadDeseada || 0) === 0"
+              >
+                -
+              </button>
+              <span class="cantidad-texto">{{ producto.cantidadDeseada || 0 }}</span>
+              <button
+                type="button"
+                class="btn-control"
+                (click)="cambiarCantidad(producto, 1)"
+                [disabled]="(producto.cantidadDeseada || 0) >= stockDisponibleIndividual(producto)"
+              >
+                +
+              </button>
+            </div>
+
+            <button *ngIf="rol() === 'admin'" type="button" class="btn-agregar-stock" (click)="agregarMasStock(producto)">
+              ➕ Agregar más stock
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="productos().length === 0" class="sin-peliculas">
+          <p>No hay productos disponibles en el Candy Bar actualmente.</p>
         </div>
       </div>
-
-      <div *ngIf="productos().length === 0" class="sin-peliculas">
-        <p>No hay productos disponibles en el Candy Bar actualmente.</p>
-      </div>
-    </div>
+    </section>
   </ng-template>
 
   <!-- 🔔 MODAL DE AVISO -->
   <div *ngIf="modalAviso() as aviso" class="modal-backdrop" (click)="cerrarModalAviso()">
     <div class="modal-card" (click)="$event.stopPropagation()">
-      <h3>{{ aviso.titulo }}</h3>
-      <p>{{ aviso.mensaje }}</p>
+      <div class="modal-header">
+        <h3>{{ aviso.titulo }}</h3>
+        <button type="button" class="modal-close" (click)="cerrarModalAviso()" aria-label="Cerrar aviso">✕</button>
+      </div>
+      <p class="modal-body-text">{{ aviso.mensaje }}</p>
 
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" (click)="confirmarModalAviso()">

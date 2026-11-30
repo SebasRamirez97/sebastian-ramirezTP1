@@ -1,45 +1,56 @@
-<div class="perfil-espera-card">
-  <h3>🎟️ Mis listas de espera</h3>
+<div class="perfil-espera-page-wrapper">
+  <div class="perfil-espera-card">
+    <header class="espera-header">
+      <span class="header-badge">MARKACINE MAÑANATS · FILA VIRTUAL</span>
+      <h3>🎟️ Mis listas de espera</h3>
+      <p class="espera-subtitulo">Seguí tu posición y aprovechá tu ventana de 15 minutos cuando te toque el turno.</p>
+    </header>
 
-  @if (cargando()) {
-    <p>Cargando listas de espera...</p>
-  } @else if (listas().length === 0) {
-    <p class="texto-vacio">No estás anotado en ninguna lista de espera activa.</p>
-  } @else {
-    <div class="lista-items">
-      @for (item of listas(); track item.id) {
-        <div class="espera-item" [class.es-notificado]="item.estado === 'notificado'">
-          <div class="espera-info">
-            <strong>{{ item.pelicula_nombre }}</strong>
-            <div class="meta">
-              <span>{{ item.sala_nombre }}</span>
-              @if (item.fecha_inicio) {
-                <span> · {{ item.fecha_inicio | date: 'dd/MM HH:mm' }} hs</span>
-              }
-              <span> · {{ item.cantidad_asientos }} asiento(s)</span>
-            </div>
-            <div class="posicion-badge">
-              Posición en la fila: <strong>#{{ item.posicion }}</strong> de {{ item.total_en_espera }}
-            </div>
-            @if (item.estado === 'notificado') {
-              <div class="aviso-turno">
-                ¡Tenés turno activo! Completá tu compra en 15 minutos.
+    @if (cargando()) {
+      <div class="loading-box">
+        <div class="spinner-mc"></div>
+        <p class="loading-text">Cargando listas de espera...</p>
+      </div>
+    } @else if (listas().length === 0) {
+      <div class="vacio-box">
+        <p class="texto-vacio">No estás anotado en ninguna lista de espera activa.</p>
+      </div>
+    } @else {
+      <div class="lista-items">
+        @for (item of listas(); track item.id) {
+          <div class="espera-item" [class.es-notificado]="item.estado === 'notificado'">
+            <div class="espera-info">
+              <strong class="pelicula-nombre">{{ item.pelicula_nombre }}</strong>
+              <div class="meta">
+                <span>{{ item.sala_nombre }}</span>
+                @if (item.fecha_inicio) {
+                  <span> · {{ item.fecha_inicio | date: 'dd/MM HH:mm' }} hs</span>
+                }
+                <span> · {{ item.cantidad_asientos }} asiento(s)</span>
               </div>
-            }
-          </div>
+              <div class="posicion-badge">
+                Posición en la fila: <strong>#{{ item.posicion }}</strong> de {{ item.total_en_espera }}
+              </div>
+              @if (item.estado === 'notificado') {
+                <div class="aviso-turno">
+                  ¡Tenés turno activo! Completá tu compra en 15 minutos.
+                </div>
+              }
+            </div>
 
-          <div class="espera-acciones">
-            @if (item.estado === 'notificado') {
-              <button type="button" class="btn-comprar" (click)="irAComprar(item.funcion_id)">
-                Comprar ahora
+            <div class="espera-acciones">
+              @if (item.estado === 'notificado') {
+                <button type="button" class="btn-comprar" (click)="irAComprar(item.funcion_id)">
+                  Comprar ahora
+                </button>
+              }
+              <button type="button" class="btn-cancelar" (click)="salir(item.id)">
+                Salir
               </button>
-            }
-            <button type="button" class="btn-cancelar" (click)="salir(item.id)">
-              Salir
-            </button>
+            </div>
           </div>
-        </div>
-      }
-    </div>
-  }
+        }
+      </div>
+    }
+  </div>
 </div>

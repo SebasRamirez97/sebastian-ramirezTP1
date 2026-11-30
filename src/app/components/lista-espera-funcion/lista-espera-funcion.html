@@ -1,26 +1,42 @@
 <div class="lista-espera-box">
   @if (cargando()) {
-    <p>Consultando lista de espera...</p>
+    <div class="loading-row">
+      <div class="spinner-mc"></div>
+      <p class="estado-texto">Consultando lista de espera...</p>
+    </div>
   } @else if (entrada()?.estado === 'notificado') {
     <div class="aviso-turno">
+      <span class="badge-turno">TURNO ACTIVO</span>
       <h4>¡Se liberaron butacas para esta función!</h4>
-      <p>Tenés <strong>15 minutos</strong> para comprar tus entradas; si no, pasará al siguiente en la fila.</p>
-      <p class="contador">Tiempo restante: <strong>{{ listaEsperaService.tiempoRestanteTexto() }}</strong></p>
+      <p class="texto-bloque">
+        Tenés <strong>15 minutos</strong> para comprar tus entradas; si no, pasará al siguiente en la fila.
+      </p>
+      <p class="contador">
+        Tiempo restante: <strong>{{ listaEsperaService.tiempoRestanteTexto() }}</strong>
+      </p>
       <button type="button" class="btn-comprar" (click)="irAComprar()">
         Comprar entradas ahora
       </button>
     </div>
   } @else if (entrada()?.estado === 'en_espera') {
     <div class="aviso-espera">
-      <p>Estás en la lista de espera ({{ entrada()!.cantidad_asientos }} asiento/s).</p>
-      <p>Te avisaremos cuando se libere lugar y tendrás 15 minutos para comprar.</p>
+      <span class="badge-espera">EN FILA</span>
+      <p class="texto-bloque">
+        Estás en la lista de espera (<strong>{{ entrada()!.cantidad_asientos }}</strong> asiento/s).
+      </p>
+      <p class="texto-sub">
+        Te avisaremos cuando se libere lugar y tendrás 15 minutos para comprar.
+      </p>
       <button type="button" class="btn-salir" (click)="salirDeEspera()">
         Salir de la lista de espera
       </button>
     </div>
   } @else {
     <div class="aviso-agotado">
-      <p>Función agotada. Sumate a la lista de espera y te notificamos si se libera lugar.</p>
+      <span class="badge-agotado">AGOTADA</span>
+      <p class="texto-bloque">
+        Función agotada. Sumate a la lista de espera y te notificamos si se libera lugar.
+      </p>
       <button type="button" class="btn-anotarse" (click)="anotarse()">
         Anotarme en lista de espera
       </button>

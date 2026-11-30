@@ -1,16 +1,18 @@
 <div class="home-container">
   <!-- Encabezado Principal -->
   <header class="hero-header">
+    <span class="hero-badge">MARKACINE MAÑANATS</span>
     <h1>Bienvenido a MarkaCine Mañanats</h1>
     <p class="subtitulo">Descubre los mejores títulos y las películas mejor valoradas por nuestra comunidad.</p>
   </header>
 
   <!-- Sección de Películas Destacadas -->
   <section class="seccion-destacadas">
-    <h2>⭐ Las 3 Películas Mas destacadas</h2>
+    <h2>⭐ Las 3 Películas Más Destacadas</h2>
 
     <!-- Estado de carga usando *ngIf / *ngElse -->
     <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
+      <div class="spinner-mc"></div>
       <p class="loading">Cargando las películas destacadas...</p>
     </div>
 
@@ -32,7 +34,7 @@
             <h3 class="titulo">{{ pelicula.nombre }}</h3>
             <p class="detalle">⏱️ <strong>Duración:</strong> {{ pelicula.duracion }} min</p>
             <p class="detalle">📅 <strong>Estreno:</strong> {{ pelicula.fecha_estreno | date:'dd/MM/yyyy' }}</p>
-            
+
             <div class="puntaje-badge">
               ⭐ <span>{{ pelicula.puntaje ? (pelicula.puntaje | number:'1.1-2') : '0.0' }}</span> / 5
             </div>
@@ -47,10 +49,34 @@
 
       <!-- Botón para explorar todo el catálogo -->
       <div class="contenedor-accion">
-        <button (click)="verCarteleraCompleta()" class="btn-cartelera">
+        <button type="button" (click)="verCarteleraCompleta()" class="btn-cartelera">
           🎬 Ver Cartelera Completa
         </button>
       </div>
     </ng-template>
   </section>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="home-modal-backdrop" (click)="cerrarModal()">
+    <div class="home-modal-card" (click)="$event.stopPropagation()">
+      <div class="home-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="home-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="home-modal-body">{{ msg }}</p>
+      <div class="home-modal-footer">
+        <button type="button" class="btn-cartelera btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

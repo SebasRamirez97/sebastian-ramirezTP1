@@ -1,17 +1,19 @@
 <div class="admin-container">
-  <div class="header-section">
+  <header class="header-section">
+    <span class="header-badge">MARKACINE MAÑANATS · ADMINISTRACIÓN</span>
     <h2>📅 Agenda General de Funciones</h2>
-    <p class="subtitle">Vista administrativa para el control de horarios y salas.</p>
-  </div>
+    <p class="subtitle">Vista administrativa para el control de horarios, salas y cancelaciones.</p>
+  </header>
 
   <!-- Estado de carga con *ngIf / *ngElse -->
-  <div *ngIf="cargando(); else contenidoAgenda">
+  <div *ngIf="cargando(); else contenidoAgenda" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando la agenda completa...</p>
   </div>
 
   <ng-template #contenidoAgenda>
     <!-- Si no hay funciones -->
-    <div *ngIf="funciones().length === 0; else tablaFunciones">
+    <div *ngIf="funciones().length === 0; else tablaFunciones" class="empty-wrapper">
       <div class="alert alert-info">
         No hay funciones programadas en el sistema. Ve a "Crear Función" para empezar.
       </div>
@@ -37,16 +39,13 @@
             <tr *ngFor="let funcion of funciones(); trackBy: trackByFuncion">
               <td class="fecha">{{ funcion.fecha_inicio | date: 'dd/MM/yyyy' }}</td>
               <td class="hora">{{ funcion.fecha_inicio | date: 'HH:mm' }} hs</td>
-
               <td class="pelicula">{{ funcion.peliculas?.nombre || 'Desconocida' }}</td>
-
               <td>{{ funcion.salas?.nombre || 'No asignada' }}</td>
               <td>
                 <span class="badge">{{ funcion.formato }}</span>
               </td>
-              <td>${{ funcion.precio_pesos }}</td>
-              <td>{{ funcion.precio_puntos }}</td>
-
+              <td class="precio-pesos">${{ funcion.precio_pesos }}</td>
+              <td class="precio-puntos">{{ funcion.precio_puntos }} pts</td>
               <td class="acciones">
                 <!-- Botón de Editar -->
                 <button
@@ -55,6 +54,7 @@
                   [routerLink]="['/editar-funcion', funcion.id]"
                   [disabled]="procesandoId() === funcion.id"
                   title="Editar"
+                  aria-label="Editar función"
                 >
                   ✏️
                 </button>
@@ -66,6 +66,7 @@
                   (click)="cancelarConCredito(funcion)"
                   [disabled]="procesandoId() === funcion.id"
                   title="Cancelar función y acreditar en créditos"
+                  aria-label="Cancelar función y acreditar en créditos"
                 >
                   🚫💳
                 </button>
@@ -77,3 +78,27 @@
     </ng-template>
   </ng-template>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,5 +1,8 @@
 <div class="cartelera-container">
-  <h2>🎬 Cartelera de Cine</h2>
+  <header class="cartelera-header">
+    <span class="cartelera-badge">MARKACINE MAÑANATS</span>
+    <h2>🎬 Cartelera de Cine</h2>
+  </header>
 
   <!-- 🌟 SECCIÓN DEL BUSCADOR Y PULSADORES DE GÉNERO -->
   <div class="buscador-seccion">
@@ -30,6 +33,7 @@
 
   <!-- Estado de carga usando *ngIf / *ngElse -->
   <div *ngIf="cargando(); else contenidoCargado" class="loading-container">
+    <div class="spinner-mc"></div>
     <p class="loading">Cargando películas...</p>
   </div>
 
@@ -90,3 +94,27 @@
     </div>
   </ng-template>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="cartelera-modal-backdrop" (click)="cerrarModal()">
+    <div class="cartelera-modal-card" (click)="$event.stopPropagation()">
+      <div class="cartelera-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="cartelera-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="cartelera-modal-body">{{ msg }}</p>
+      <div class="cartelera-modal-footer">
+        <button type="button" class="btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

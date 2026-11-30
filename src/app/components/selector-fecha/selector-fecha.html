@@ -1,32 +1,95 @@
-<div class="selector-fecha-wrapper">
-  
+<div class="selector-fecha-wrapper" (clickOutside)="cerrarDropdown()">
   <!-- Columna Día -->
   <div class="campo-fecha">
     <label class="form-label-custom">Día</label>
-    <select class="form-select" [(ngModel)]="dia" (change)="emitirFecha()">
-      <option value="" disabled selected>Día</option>
-      <option *ngFor="let d of diasDisponibles" [value]="d" [disabled]="d > maxDias">
-        {{ d }}
-      </option>
-    </select>
+    <div class="custom-select-box">
+      <button
+        type="button"
+        class="custom-select-trigger"
+        [class.open]="dropdownAbierto() === 'dia'"
+        (click)="toggleDropdown('dia', $event)"
+      >
+        <span>{{ dia || 'Día' }}</span>
+        <span class="arrow">▾</span>
+      </button>
+
+      @if (dropdownAbierto() === 'dia') {
+        <div class="custom-select-menu" (click)="$event.stopPropagation()">
+          @for (d of diasDisponibles; track d) {
+            <button
+              type="button"
+              class="custom-option"
+              [class.selected]="dia === d"
+              [disabled]="d > maxDias"
+              (click)="seleccionarDia(d)"
+            >
+              {{ d }}
+            </button>
+          }
+        </div>
+      }
+    </div>
   </div>
 
   <!-- Columna Mes -->
   <div class="campo-fecha">
     <label class="form-label-custom">Mes</label>
-    <select class="form-select" [(ngModel)]="mes" (change)="onMesChange()">
-      <option value="" disabled selected>Mes</option>
-      <option *ngFor="let m of meses" [value]="m.id">{{ m.nombre }}</option>
-    </select>
+    <div class="custom-select-box">
+      <button
+        type="button"
+        class="custom-select-trigger"
+        [class.open]="dropdownAbierto() === 'mes'"
+        (click)="toggleDropdown('mes', $event)"
+      >
+        <span>{{ nombreMesSeleccionado() || 'Mes' }}</span>
+        <span class="arrow">▾</span>
+      </button>
+
+      @if (dropdownAbierto() === 'mes') {
+        <div class="custom-select-menu" (click)="$event.stopPropagation()">
+          @for (m of meses; track m.id) {
+            <button
+              type="button"
+              class="custom-option"
+              [class.selected]="mes === m.id"
+              (click)="seleccionarMes(m.id)"
+            >
+              {{ m.nombre }}
+            </button>
+          }
+        </div>
+      }
+    </div>
   </div>
 
   <!-- Columna Año -->
   <div class="campo-fecha">
     <label class="form-label-custom">Año</label>
-    <select class="form-select" [(ngModel)]="anio" (change)="onAnioChange()">
-      <option value="" disabled selected>Año</option>
-      <option *ngFor="let a of aniosDisponibles" [value]="a">{{ a }}</option>
-    </select>
-  </div>
+    <div class="custom-select-box">
+      <button
+        type="button"
+        class="custom-select-trigger"
+        [class.open]="dropdownAbierto() === 'anio'"
+        (click)="toggleDropdown('anio', $event)"
+      >
+        <span>{{ anio || 'Año' }}</span>
+        <span class="arrow">▾</span>
+      </button>
 
+      @if (dropdownAbierto() === 'anio') {
+        <div class="custom-select-menu" (click)="$event.stopPropagation()">
+          @for (a of aniosDisponibles; track a) {
+            <button
+              type="button"
+              class="custom-option"
+              [class.selected]="anio === a"
+              (click)="seleccionarAnio(a)"
+            >
+              {{ a }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
 </div>

@@ -1,69 +1,143 @@
-<h2>Panel Admin - Crear Producto de Candy Bar</h2>
+<div class="crear-producto-container">
+  <header class="form-header">
+    <span class="header-badge">MARKACINE MAÑANATS · CANDY BAR</span>
+    <h2>🍿 Panel Admin - Crear Producto de Candy Bar</h2>
+    <p class="form-subtitulo">Cargá un nuevo producto individual con su categoría, precio en pesos/puntos, stock inicial e imagen.</p>
+  </header>
 
-<form [formGroup]="formProducto" (ngSubmit)="guardarProducto()">
-  <!-- Nombre -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Nombre del producto:</label>
-    <input formControlName="nombre" placeholder="Ej: Coca Cola 500ml">
-    <div *ngIf="submitted() && formProducto.get('nombre')?.invalid" class="error">
-      <div *ngIf="formProducto.get('nombre')?.hasError('required')">
-        Campo obligatorio incompleto
+  <form [formGroup]="formProducto" (ngSubmit)="guardarProducto()" class="producto-form">
+    <!-- Nombre -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="nombreProducto">Nombre del producto:</label>
+      <input
+        id="nombreProducto"
+        formControlName="nombre"
+        placeholder="Ej: Coca Cola 500ml"
+        class="form-control-mc"
+      >
+      <div *ngIf="submitted() && formProducto.get('nombre')?.invalid" class="error">
+        <div *ngIf="formProducto.get('nombre')?.hasError('required')">
+          Campo obligatorio incompleto
+        </div>
+        <div *ngIf="formProducto.get('nombre')?.hasError('minlength')">
+          Debe tener al menos 2 caracteres
+        </div>
       </div>
-      <div *ngIf="formProducto.get('nombre')?.hasError('minlength')">
-        Debe tener al menos 2 caracteres
+    </div>
+
+    <!-- Categoría -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="categoriaProducto">Categoría:</label>
+      <select
+        id="categoriaProducto"
+        formControlName="categoria"
+        class="form-control-mc form-select-mc"
+      >
+        <option value="" disabled selected>Selecciona una categoría</option>
+        <option *ngFor="let cat of categorias(); trackBy: trackByCategoria" [value]="cat">
+          {{ cat | titlecase }}
+        </option>
+      </select>
+      <div *ngIf="submitted() && formProducto.get('categoria')?.invalid" class="error">
+        Debes seleccionar una categoría
+      </div>
+    </div>
+
+    <div class="grid-dos-columnas">
+      <!-- Precio en Dinero -->
+      <div class="campo-grupo">
+        <label class="campo-label" for="precioDinero">Precio en dinero ($):</label>
+        <input
+          id="precioDinero"
+          formControlName="precio_dinero"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+          class="form-control-mc"
+        >
+        <div *ngIf="submitted() && formProducto.get('precio_dinero')?.invalid" class="error">
+          Campo obligatorio (mínimo 0)
+        </div>
+      </div>
+
+      <!-- Precio en Puntos -->
+      <div class="campo-grupo">
+        <label class="campo-label" for="precioPuntos">Precio en puntos:</label>
+        <input
+          id="precioPuntos"
+          formControlName="precio_puntos"
+          type="number"
+          min="0"
+          step="1"
+          placeholder="0"
+          class="form-control-mc"
+        >
+        <div *ngIf="submitted() && formProducto.get('precio_puntos')?.invalid" class="error">
+          Campo obligatorio (mínimo 0)
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock Inicial -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="stockInicial">Stock Inicial (Unidades físicas):</label>
+      <input
+        id="stockInicial"
+        formControlName="stock_inicial"
+        type="number"
+        min="1"
+        placeholder="1"
+        class="form-control-mc input-corto"
+      >
+      <div *ngIf="submitted() && formProducto.get('stock_inicial')?.invalid" class="error">
+        Debe ingresar al menos 1 unidad de stock inicial
+      </div>
+    </div>
+
+    <!-- Selección de Imagen (Opcional) -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="imagenProducto">Imagen del producto:</label>
+      <input
+        id="imagenProducto"
+        type="file"
+        accept="image/jpeg, image/jpg, image/png"
+        (change)="onFileSelected($event)"
+        class="form-file-mc"
+      >
+    </div>
+
+    <div class="form-acciones">
+      <button type="button" (click)="cancelar()" class="btn-cancelar-mc">
+        Cancelar
+      </button>
+      <button type="submit" [disabled]="subiendoImagen()" class="btn-primario-mc">
+        {{ subiendoImagen() ? 'Guardando producto...' : 'Guardar Producto' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-primario-mc btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
       </div>
     </div>
   </div>
-
-  <!-- Categoría -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Categoría:</label>
-    <select formControlName="categoria" style="width: 100%; max-width: 400px; padding: 8px 12px; box-sizing: border-box;">
-      <option value="" disabled selected>Selecciona una categoría</option>
-      <option *ngFor="let cat of categorias(); trackBy: trackByCategoria" [value]="cat">{{ cat | titlecase }}</option>
-    </select>
-    <div *ngIf="submitted() && formProducto.get('categoria')?.invalid" class="error">
-      Debes seleccionar una categoría
-    </div>
-  </div>
-
-  <!-- Precio en Dinero -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Precio en dinero ($):</label>
-    <input formControlName="precio_dinero" type="number" placeholder="0.00">
-    <div *ngIf="submitted() && formProducto.get('precio_dinero')?.invalid" class="error">
-      Campo obligatorio (mínimo 0)
-    </div>
-  </div>
-
-  <!-- Precio en Puntos -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Precio en puntos:</label>
-    <input formControlName="precio_puntos" type="number" placeholder="0">
-    <div *ngIf="submitted() && formProducto.get('precio_puntos')?.invalid" class="error">
-      Campo obligatorio (mínimo 0)
-    </div>
-  </div>
-
-  <!-- Stock Inicial -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Stock Inicial (Unidades físicas):</label>
-    <input formControlName="stock_inicial" type="number" min="1" placeholder="1">
-    <div *ngIf="submitted() && formProducto.get('stock_inicial')?.invalid" class="error">
-      Debe ingresar al menos 1 unidad de stock inicial
-    </div>
-  </div>
-
-  <!-- Selección de Imagen (Opcional) -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Imagen del producto:</label>
-    <input type="file" accept="image/jpeg, image/jpg, image/png" (change)="onFileSelected($event)">
-  </div>
-
-  <div style="margin-top: 20px;">
-    <button type="submit" [disabled]="subiendoImagen()">
-      {{ subiendoImagen() ? 'Guardando producto...' : 'Guardar Producto' }}
-    </button>
-    <button type="button" (click)="cancelar()" style="margin-left: 10px;">Cancelar</button>
-  </div>
-</form>
+}

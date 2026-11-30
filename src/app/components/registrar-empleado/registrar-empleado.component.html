@@ -1,49 +1,83 @@
 <div class="registro-container">
   <div class="card-registro">
-    <h2>👨‍💼 Registrar Nuevo Empleado</h2>
-    <p>Complete los datos y asigne un rol para dar de alta a un nuevo empleado en el sistema.</p>
+    <header class="registro-header">
+      <span class="header-badge">MARKACINE MAÑANATS · ADMINISTRACIÓN</span>
+      <h2>👨‍💼 Registrar Nuevo Empleado</h2>
+      <p>Completá los datos y asigná un rol para dar de alta a un nuevo empleado en el sistema.</p>
+    </header>
 
-    <form [formGroup]="formEmpleado" (ngSubmit)="registrarEmpleado()">
+    <form [formGroup]="formEmpleado" (ngSubmit)="registrarEmpleado()" class="registro-form">
       <!-- Email -->
       <div class="campo-form">
-        <label>Correo Electrónico</label>
-        <input type="email" formControlName="email" placeholder="empleado@cine.com" />
+        <label for="emailEmpleado">Correo Electrónico</label>
+        <input id="emailEmpleado" type="email" formControlName="email" placeholder="empleado@cine.com" />
         <div *ngIf="formEmpleado.get('email')?.invalid && (formEmpleado.get('email')?.touched || submitted())">
           <small class="error">Ingrese un correo electrónico válido.</small>
         </div>
       </div>
 
-      <!-- Contraseña -->
-      <div class="campo-form">
-        <label>Contraseña</label>
-        <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
-        <div *ngIf="formEmpleado.get('password')?.invalid && (formEmpleado.get('password')?.touched || submitted())">
-          <small class="error">La contraseña debe tener al menos 6 caracteres.</small>
+      <div class="grid-dos-columnas">
+        <!-- Contraseña -->
+        <div class="campo-form">
+          <label for="passwordEmpleado">Contraseña</label>
+          <input id="passwordEmpleado" type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
+          <div *ngIf="formEmpleado.get('password')?.invalid && (formEmpleado.get('password')?.touched || submitted())">
+            <small class="error">La contraseña debe tener al menos 6 caracteres.</small>
+          </div>
+        </div>
+
+        <!-- Confirmar Contraseña -->
+        <div class="campo-form">
+          <label for="confirmPasswordEmpleado">Confirmar Contraseña</label>
+          <input
+            id="confirmPasswordEmpleado"
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="Repetí la contraseña"
+          />
+          <div
+            *ngIf="
+              (formEmpleado.get('confirmPassword')?.touched || submitted()) &&
+              (formEmpleado.get('confirmPassword')?.invalid || formEmpleado.hasError('passwordMismatch'))
+            "
+          >
+            <small *ngIf="formEmpleado.get('confirmPassword')?.hasError('required')" class="error">
+              Debe confirmar la contraseña.
+            </small>
+            <small
+              *ngIf="!formEmpleado.get('confirmPassword')?.hasError('required') && formEmpleado.hasError('passwordMismatch')"
+              class="error"
+            >
+              Las contraseñas no coinciden.
+            </small>
+          </div>
         </div>
       </div>
 
-      <!-- Nombre -->
-      <div class="campo-form">
-        <label>Nombre</label>
-        <input type="text" formControlName="nombre" placeholder="Nombre del empleado" />
-        <div *ngIf="formEmpleado.get('nombre')?.invalid && (formEmpleado.get('nombre')?.touched || submitted())">
-          <small class="error">El nombre es requerido.</small>
+      <div class="grid-dos-columnas">
+        <!-- Nombre -->
+        <div class="campo-form">
+          <label for="nombreEmpleado">Nombre</label>
+          <input id="nombreEmpleado" type="text" formControlName="nombre" placeholder="Nombre del empleado" />
+          <div *ngIf="formEmpleado.get('nombre')?.invalid && (formEmpleado.get('nombre')?.touched || submitted())">
+            <small class="error">El nombre es requerido.</small>
+          </div>
         </div>
-      </div>
 
-      <!-- Apellido -->
-      <div class="campo-form">
-        <label>Apellido</label>
-        <input type="text" formControlName="apellido" placeholder="Apellido del empleado" />
-        <div *ngIf="formEmpleado.get('apellido')?.invalid && (formEmpleado.get('apellido')?.touched || submitted())">
-          <small class="error">El apellido es requerido.</small>
+        <!-- Apellido -->
+        <div class="campo-form">
+          <label for="apellidoEmpleado">Apellido</label>
+          <input id="apellidoEmpleado" type="text" formControlName="apellido" placeholder="Apellido del empleado" />
+          <div *ngIf="formEmpleado.get('apellido')?.invalid && (formEmpleado.get('apellido')?.touched || submitted())">
+            <small class="error">El apellido es requerido.</small>
+          </div>
         </div>
       </div>
 
       <!-- Rol -->
       <div class="campo-form">
-        <label>Rol del Empleado</label>
-        <select formControlName="rol_id" [disabled]="cargandoRoles()">
+        <label for="rolEmpleado">Rol del Empleado</label>
+        <select id="rolEmpleado" formControlName="rol_id" [disabled]="cargandoRoles()">
           <option value="" disabled>Seleccione un rol</option>
           <option *ngFor="let rol of roles()" [value]="rol.id">
             {{ rol.nombre }}
@@ -56,9 +90,33 @@
 
       <!-- Botones de Acción -->
       <div class="botones-accion">
-        <button type="submit" class="btn-primario">Registrar Empleado</button>
         <button type="button" class="btn-secundario" (click)="volver()">Cancelar</button>
+        <button type="submit" class="btn-primario">Registrar Empleado</button>
       </div>
     </form>
   </div>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-primario btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}

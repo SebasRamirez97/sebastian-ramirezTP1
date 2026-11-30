@@ -1,157 +1,247 @@
-<h2>Armar Cartelera - Crear Película</h2>
+<div class="crear-pelicula-container">
+  <header class="form-header">
+    <span class="header-badge">MARKACINE MAÑANATS</span>
+    <h2>➕ Armar Cartelera - Crear Película</h2>
+    <p class="form-subtitulo">Completá los datos, el póster y las opciones de preventa para publicar la película.</p>
+  </header>
 
-<form [formGroup]="formPelicula" (ngSubmit)="guardarPelicula()">
-  <!-- Nombre -->
-  <div>
-    <input formControlName="nombre" placeholder="Nombre de la película">
-    <div *ngIf="submitted() && formPelicula.get('nombre')?.invalid" class="error">
-      <div *ngIf="formPelicula.get('nombre')?.hasError('required')">
-        Campo obligatorio incompleto
-      </div>
-      <div *ngIf="formPelicula.get('nombre')?.hasError('minlength')">
-        Debe tener al menos 2 caracteres
-      </div>
-    </div>
-  </div>
-
-  <!-- Géneros (agregar de a uno a la lista) -->
-  <div>
-    <div style="display: flex; gap: 8px; align-items: center;">
+  <form [formGroup]="formPelicula" (ngSubmit)="guardarPelicula()" class="pelicula-form">
+    <!-- Nombre -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="nombrePelicula">Nombre de la película</label>
       <input
-        type="text"
-        [formControl]="nuevoGeneroControl"
-        placeholder="Agregar género (ej: Acción)"
-        (keydown.enter)="agregarGenero($event)"
+        id="nombrePelicula"
+        formControlName="nombre"
+        placeholder="Nombre de la película"
+        class="form-control-mc"
       >
-      <button type="button" (click)="agregarGenero()">Agregar</button>
-    </div>
-
-    <div *ngIf="errorGenero()" class="error">
-      {{ errorGenero() }}
-    </div>
-
-    <div *ngIf="generos().length > 0" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
-      <span
-        *ngFor="let g of generos(); let i = index"
-        style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 16px; background: #eee;"
-      >
-        {{ g }}
-        <button type="button" (click)="eliminarGenero(i)" title="Quitar género">×</button>
-      </span>
-    </div>
-  </div>
-
-  <!-- Límite de Edad -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Límite de edad:</label>
-    <select formControlName="limite_edad">
-      <option value="ATP">ATP (Apta para todo público)</option>
-      <option value="+13">Mayores de 13 años (+13)</option>
-      <option value="+16">Mayores de 16 años (+16)</option>
-      <option value="+18">Mayores de 18 años (+18)</option>
-    </select>
-    <div *ngIf="submitted() && formPelicula.get('limite_edad')?.invalid" class="error">
-      Debes seleccionar un límite de edad válido.
-    </div>
-  </div>
-  <!-- Fecha de estreno -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Fecha de estreno:</label>
-    <app-selector-fecha
-      [modoRestriccion]="'ninguna'"
-      (fechaSeleccionada)="onFechaEstrenoSeleccionada($event)"
-    ></app-selector-fecha>
-    <div *ngIf="submitted() && formPelicula.get('fecha_estreno')?.invalid" class="error">
-      Campo obligatorio incompleto
-    </div>
-  </div>
-
-  <!-- 🎟️ Configuración de Preventa -->
-  <div class="preventa-box" style="margin: 12px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
-    <label style="display: flex; align-items: center; gap: 8px; font-weight: bold;">
-      <input
-        type="checkbox"
-        formControlName="preventa_activa"
-        [disabled]="!esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
-        (change)="onTogglePreventa($event)"
-      >
-      Habilitar preventa anticipada
-    </label>
-
-    <div
-      *ngIf="!esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
-      class="error"
-      style="margin-top: 6px;"
-    >
-      Selecciona una fecha de estreno futura para poder habilitar la preventa.
-    </div>
-
-    <div
-      *ngIf="formPelicula.hasError('preventaFechaInvalida') && (submitted() || formPelicula.touched)"
-      class="error"
-    >
-      No se puede habilitar la preventa si la fecha de estreno ya pasó o es hoy.
-    </div>
-
-    <div
-      *ngIf="formPelicula.get('preventa_activa')?.value && esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
-      style="margin-top: 10px;"
-    >
-      <div style="margin-bottom: 8px;">
-        <label style="display: block; font-size: 0.9rem;">Días previos al estreno (por defecto 7):</label>
-        <input type="number" formControlName="dias_preventa" min="1" max="60" placeholder="7">
-        <div *ngIf="submitted() && formPelicula.get('dias_preventa')?.invalid" class="error">
-          Ingresa una cantidad de días válida (mínimo 1).
+      <div *ngIf="submitted() && formPelicula.get('nombre')?.invalid" class="error">
+        <div *ngIf="formPelicula.get('nombre')?.hasError('required')">
+          Campo obligatorio incompleto
         </div>
-      </div>
-
-      <div>
-        <label style="display: block; font-size: 0.9rem;">Porcentaje de aumento en preventa (%):</label>
-        <input type="number" formControlName="porcentaje_preventa" min="0" max="500" step="1" placeholder="50">
-        <div *ngIf="submitted() && formPelicula.get('porcentaje_preventa')?.invalid" class="error">
-          Ingresa un porcentaje válido (0 a 500).
+        <div *ngIf="formPelicula.get('nombre')?.hasError('minlength')">
+          Debe tener al menos 2 caracteres
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Selección de Imagen (.jpg / .png) -->
-  <div>
-    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Póster de la película (.jpg / .png):</label>
-    <input type="file" accept="image/jpeg, image/jpg, image/png" (change)="onFileSelected($event)">
-    <div *ngIf="submitted() && !selectedFile()" class="error">
-      Debes seleccionar una imagen para la película
+    <!-- Géneros (agregar de a uno a la lista) -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="nuevoGeneroInput">Géneros</label>
+      <div class="genero-input-row">
+        <input
+          id="nuevoGeneroInput"
+          type="text"
+          [formControl]="nuevoGeneroControl"
+          placeholder="Agregar género (ej: Acción)"
+          (keydown.enter)="agregarGenero($event)"
+          class="form-control-mc"
+        >
+        <button type="button" (click)="agregarGenero()" class="btn-secundario-mc">
+          Agregar
+        </button>
+      </div>
+
+      <div *ngIf="errorGenero()" class="error">
+        {{ errorGenero() }}
+      </div>
+
+      <div *ngIf="generos().length > 0" class="generos-chips">
+        <span
+          *ngFor="let g of generos(); let i = index"
+          class="genero-chip"
+        >
+          {{ g }}
+          <button
+            type="button"
+            (click)="eliminarGenero(i)"
+            title="Quitar género"
+            aria-label="Quitar género"
+            class="btn-quitar-chip"
+          >
+            ×
+          </button>
+        </span>
+      </div>
     </div>
-  </div>
 
-  <!-- Duración -->
-  <div>
-    <input formControlName="duracion" type="number" placeholder="Duración en minutos (ej: 120)">
-    <div *ngIf="submitted() && formPelicula.get('duracion')?.invalid" class="error">
-      <div *ngIf="formPelicula.get('duracion')?.hasError('required')">
+    <!-- Límite de Edad -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="limiteEdadSelect">Límite de edad:</label>
+      <select id="limiteEdadSelect" formControlName="limite_edad" class="form-control-mc form-select-mc">
+        <option value="ATP">ATP (Apta para todo público)</option>
+        <option value="+13">Mayores de 13 años (+13)</option>
+        <option value="+16">Mayores de 16 años (+16)</option>
+        <option value="+18">Mayores de 18 años (+18)</option>
+      </select>
+      <div *ngIf="submitted() && formPelicula.get('limite_edad')?.invalid" class="error">
+        Debes seleccionar un límite de edad válido.
+      </div>
+    </div>
+
+    <!-- Fecha de estreno -->
+    <div class="campo-grupo">
+      <label class="campo-label">Fecha de estreno:</label>
+      <app-selector-fecha
+        [modoRestriccion]="'ninguna'"
+        (fechaSeleccionada)="onFechaEstrenoSeleccionada($event)"
+      ></app-selector-fecha>
+      <div *ngIf="submitted() && formPelicula.get('fecha_estreno')?.invalid" class="error">
         Campo obligatorio incompleto
       </div>
-      <div *ngIf="formPelicula.get('duracion')?.hasError('min')">
-        La duración debe ser mayor a 0 minutos
+    </div>
+
+    <!-- 🎟️ Configuración de Preventa -->
+    <div class="preventa-box">
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          formControlName="preventa_activa"
+          [disabled]="!esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
+          (change)="onTogglePreventa($event)"
+        >
+        Habilitar preventa anticipada
+      </label>
+
+      <div
+        *ngIf="!esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
+        class="error"
+      >
+        Selecciona una fecha de estreno futura para poder habilitar la preventa.
+      </div>
+
+      <div
+        *ngIf="formPelicula.hasError('preventaFechaInvalida') && (submitted() || formPelicula.touched)"
+        class="error"
+      >
+        No se puede habilitar la preventa si la fecha de estreno ya pasó o es hoy.
+      </div>
+
+      <div
+        *ngIf="formPelicula.get('preventa_activa')?.value && esFechaEstrenoFutura(formPelicula.get('fecha_estreno')?.value)"
+        class="preventa-campos"
+      >
+        <div class="campo-grupo-interno">
+          <label class="campo-label-sm" for="diasPreventa">Días previos al estreno (por defecto 7):</label>
+          <input
+            id="diasPreventa"
+            type="number"
+            formControlName="dias_preventa"
+            min="1"
+            max="60"
+            placeholder="7"
+            class="form-control-mc"
+          >
+          <div *ngIf="submitted() && formPelicula.get('dias_preventa')?.invalid" class="error">
+            Ingresa una cantidad de días válida (mínimo 1).
+          </div>
+        </div>
+
+        <div class="campo-grupo-interno">
+          <label class="campo-label-sm" for="porcentajePreventa">Porcentaje de aumento en preventa (%):</label>
+          <input
+            id="porcentajePreventa"
+            type="number"
+            formControlName="porcentaje_preventa"
+            min="0"
+            max="500"
+            step="1"
+            placeholder="50"
+            class="form-control-mc"
+          >
+          <div *ngIf="submitted() && formPelicula.get('porcentaje_preventa')?.invalid" class="error">
+            Ingresa un porcentaje válido (0 a 500).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selección de Imagen (.jpg / .png) -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="posterInput">Póster de la película (.jpg / .png):</label>
+      <input
+        id="posterInput"
+        type="file"
+        accept="image/jpeg, image/jpg, image/png"
+        (change)="onFileSelected($event)"
+        class="form-file-mc"
+      >
+      <div *ngIf="submitted() && !selectedFile()" class="error">
+        Debes seleccionar una imagen para la película
+      </div>
+    </div>
+
+    <!-- Duración -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="duracionInput">Duración (minutos)</label>
+      <input
+        id="duracionInput"
+        formControlName="duracion"
+        type="number"
+        placeholder="Duración en minutos (ej: 120)"
+        class="form-control-mc"
+      >
+      <div *ngIf="submitted() && formPelicula.get('duracion')?.invalid" class="error">
+        <div *ngIf="formPelicula.get('duracion')?.hasError('required')">
+          Campo obligatorio incompleto
+        </div>
+        <div *ngIf="formPelicula.get('duracion')?.hasError('min')">
+          La duración debe ser mayor a 0 minutos
+        </div>
+      </div>
+    </div>
+
+    <!-- Sinopsis -->
+    <div class="campo-grupo">
+      <label class="campo-label" for="sinopsisTextarea">Sinopsis</label>
+      <textarea
+        id="sinopsisTextarea"
+        formControlName="sinopsis"
+        placeholder="Sinopsis de la película"
+        rows="4"
+        class="form-control-mc form-textarea-mc"
+      ></textarea>
+      <div *ngIf="submitted() && formPelicula.get('sinopsis')?.invalid" class="error">
+        <div *ngIf="formPelicula.get('sinopsis')?.hasError('required')">
+          Campo obligatorio incompleto
+        </div>
+        <div *ngIf="formPelicula.get('sinopsis')?.hasError('minlength')">
+          La sinopsis debe tener al menos 10 caracteres
+        </div>
+      </div>
+    </div>
+
+    <div class="form-acciones">
+      <button type="submit" [disabled]="subiendoImagen()" class="btn-primario-mc">
+        {{ subiendoImagen() ? 'Subiendo datos e imagen...' : 'Guardar Película' }}
+      </button>
+      <button type="button" (click)="cancelar()" class="btn-cancelar-mc">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>
+
+@if (mensajeModal(); as msg) {
+  <div class="mc-modal-backdrop" (click)="cerrarModal()">
+    <div class="mc-modal-card" (click)="$event.stopPropagation()">
+      <div class="mc-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button
+          type="button"
+          class="mc-modal-close"
+          (click)="cerrarModal()"
+          aria-label="Cerrar aviso"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mc-modal-body">{{ msg }}</p>
+      <div class="mc-modal-footer">
+        <button type="button" class="btn-primario-mc btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
       </div>
     </div>
   </div>
-
-  <!-- Sinopsis -->
-  <div>
-    <textarea formControlName="sinopsis" placeholder="Sinopsis de la película" rows="4"></textarea>
-    <div *ngIf="submitted() && formPelicula.get('sinopsis')?.invalid" class="error">
-      <div *ngIf="formPelicula.get('sinopsis')?.hasError('required')">
-        Campo obligatorio incompleto
-      </div>
-      <div *ngIf="formPelicula.get('sinopsis')?.hasError('minlength')">
-        La sinopsis debe tener al menos 10 caracteres
-      </div>
-    </div>
-  </div>
-
-  <button type="submit" [disabled]="subiendoImagen()">
-    {{ subiendoImagen() ? 'Subiendo datos e imagen...' : 'Guardar Película' }}
-  </button>
-  <button type="button" (click)="cancelar()">Cancelar</button>
-</form>
+}

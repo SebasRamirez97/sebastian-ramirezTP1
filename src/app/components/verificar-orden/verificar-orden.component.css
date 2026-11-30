@@ -1,96 +1,199 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  color: #ffffff;
+}
+
 .verificar-container {
   display: flex;
   justify-content: center;
-  align-items: center;
-  padding: 40px 20px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 100%;
+  padding: 32px 20px 48px;
+  box-sizing: border-box;
+  background: radial-gradient(circle at top, rgba(92, 13, 18, 0.35) 0%, rgba(22, 3, 4, 0.25) 65%, transparent 100%);
+  color: #ffffff;
 }
 
 .card-verificacion {
-  background: #ffffff;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  background: #16161a;
+  padding: 28px 26px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 4px solid #dc1e1c;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
   width: 100%;
-  max-width: 500px;
+  max-width: 540px;
+  box-sizing: border-box;
   text-align: center;
 }
 
+.verificacion-header {
+  margin-bottom: 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header-badge {
+  display: inline-block;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff6b69;
+  border: 1px solid rgba(220, 30, 28, 0.45);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
 .card-verificacion h2 {
-  margin-bottom: 10px;
-  color: #333;
+  margin: 0 0 8px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 .card-verificacion p {
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 20px;
+  color: #b8b8c2;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
 .input-grupo {
   display: flex;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .input-grupo input {
   flex: 1;
-  padding: 12px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
   text-transform: uppercase;
+  background-color: #1f1f25;
+  color: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.input-grupo input::placeholder {
+  color: #8e8e9c;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.input-grupo input:focus {
+  border-color: #dc1e1c;
+  background-color: #25252d;
+  box-shadow: 0 0 0 3px rgba(220, 30, 28, 0.24);
 }
 
 .input-grupo button {
   padding: 12px 20px;
-  background-color: #007bff;
-  color: white;
+  background-color: #dc1e1c;
+  color: #ffffff;
   border: none;
-  border-radius: 6px;
-  font-weight: bold;
+  border-radius: 9px;
+  font-size: 0.92rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(220, 30, 28, 0.3);
+  transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
-.input-grupo button:hover {
-  background-color: #0056b3;
+.input-grupo button:hover:not(:disabled) {
+  background-color: #b91614;
+  transform: translateY(-1px);
 }
 
 .input-grupo button:disabled {
-  background-color: #cccccc;
+  background-color: #3f3f46;
+  color: #9ca3af;
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .alerta {
-  padding: 15px;
-  border-radius: 6px;
-  margin-top: 15px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-top: 16px;
   text-align: left;
-  font-size: 14px;
+  font-size: 0.9rem;
+  line-height: 1.45;
 }
 
 .alerta.error {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background-color: rgba(220, 30, 28, 0.18);
+  color: #ff7a78;
+  border: 1px solid rgba(220, 30, 28, 0.5);
+  font-weight: 600;
 }
 
 .alerta.exito {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #d1fae5;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.alerta-titulo-exito {
+  color: #34d399;
+  font-weight: 700;
 }
 
 .detalle-orden {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #b1dfbb;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(16, 185, 129, 0.35);
+}
+
+.detalle-orden p {
+  margin: 6px 0;
+  font-size: 0.88rem;
+  color: #e5e7eb;
+}
+
+.detalle-orden strong {
+  color: #ffffff;
 }
 
 .badge.aprobado {
-  background-color: #28a745;
-  color: white;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 12px;
+  background-color: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 560px) {
+  .verificar-container {
+    padding: 20px 14px 36px;
+  }
+
+  .card-verificacion {
+    padding: 20px 16px;
+  }
+
+  .input-grupo {
+    flex-direction: column;
+  }
+
+  .input-grupo button {
+    width: 100%;
+  }
 }

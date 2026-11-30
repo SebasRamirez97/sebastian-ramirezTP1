@@ -36,6 +36,8 @@ export class CrearComboComponent implements OnInit {
   mensajeExito = signal<string | null>(null);
   mensajeError = signal<string | null>(null);
 
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
   ngOnInit(): void {
     this.inicializarFormulario();
     this.cargarProductosUnicos();
@@ -124,7 +126,7 @@ export class CrearComboComponent implements OnInit {
     const nombreElegido = (selectElement?.value || '').trim();
 
     const encontrado = this.productosDisponiblesUnicos().find(
-      (p) => p.nombre.toLowerCase() === nombreElegido.toLowerCase()
+      (p) => p.nombre.toLowerCase() === nombreElegido.toLowerCase(),
     );
 
     if (encontrado) {
@@ -138,7 +140,7 @@ export class CrearComboComponent implements OnInit {
   obtenerStockDeProducto(nombre: string | null | undefined): number {
     if (!nombre) return 0;
     const prod = this.productosDisponiblesUnicos().find(
-      (p) => p.nombre.toLowerCase() === nombre.trim().toLowerCase()
+      (p) => p.nombre.toLowerCase() === nombre.trim().toLowerCase(),
     );
     return prod ? prod.stock : 0;
   }
@@ -211,5 +213,13 @@ export class CrearComboComponent implements OnInit {
       activo: true,
     });
     this.router.navigate(['/candybar']);
+  }
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

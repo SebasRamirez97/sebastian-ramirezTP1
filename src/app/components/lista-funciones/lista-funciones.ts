@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './lista-funciones.html',
-  styleUrls: ['./lista-funciones.css']
+  styleUrls: ['./lista-funciones.css'],
 })
 export class ListaFuncionesComponent implements OnInit {
   private funcionesService = inject(FuncionesService);
@@ -19,6 +19,9 @@ export class ListaFuncionesComponent implements OnInit {
   funciones = signal<any[]>([]);
   cargando = signal<boolean>(true);
   procesandoId = signal<string | null>(null);
+
+  tituloModal = signal<string>('Aviso');
+  mensajeModal = signal<string | null>(null);
 
   ngOnInit(): void {
     this.cargarTodasLasFunciones();
@@ -43,14 +46,14 @@ export class ListaFuncionesComponent implements OnInit {
   async cancelarConCredito(funcion: any): Promise<void> {
     const nombrePeli = funcion.peliculas?.nombre || 'esta película';
     const confirmar = window.confirm(
-      `¿Suspender la función de ${nombrePeli}? Se acreditará el total (entradas + candy) en créditos a los compradores, se liberarán las butacas y se les notificará.`
+      `¿Suspender la función de ${nombrePeli}? Se acreditará el total (entradas + candy) en créditos a los compradores, se liberarán las butacas y se les notificará.`,
     );
 
     if (!confirmar) return;
 
     const motivoIngresado = window.prompt(
       'Motivo de la suspensión (opcional):',
-      'Función suspendida por problemas técnicos en sala'
+      'Función suspendida por problemas técnicos en sala',
     );
     const motivo = (motivoIngresado || 'Función suspendida por problemas técnicos en sala').trim();
 
@@ -70,7 +73,7 @@ export class ListaFuncionesComponent implements OnInit {
       );
 
       await this.funcionesService.eliminarFuncion(funcion.id);
-      this.funciones.update(lista => lista.filter(f => f.id !== funcion.id));
+      this.funciones.update((lista) => lista.filter((f) => f.id !== funcion.id));
 
       const afectadosCount = Array.isArray(resultado?.usuarios_afectados)
         ? resultado.usuarios_afectados.length
@@ -80,14 +83,22 @@ export class ListaFuncionesComponent implements OnInit {
 
       alert(
         `Función cancelada de forma atómica.\n` +
-        `Usuarios acreditados: ${afectadosCount}\n` +
-        `Total acreditado: $${totalAcreditado}\n` +
-        `Butacas liberadas: ${butacasLiberadas}`
+          `Usuarios acreditados: ${afectadosCount}\n` +
+          `Total acreditado: $${totalAcreditado}\n` +
+          `Butacas liberadas: ${butacasLiberadas}`,
       );
     } catch (error: any) {
       alert(error?.message || 'Error al cancelar la función.');
     } finally {
       this.procesandoId.set(null);
     }
+  }
+  abrirModal(mensaje: string, titulo = 'Aviso'): void {
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
+
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
   }
 }

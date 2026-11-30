@@ -1,90 +1,120 @@
-<div class="register-container">
-  <h2>Registro de Cliente</h2>
-  
-  <form [formGroup]="formCliente" (ngSubmit)="registrarCliente()">
-    
-    <!-- Email -->
-    <div class="form-group">
-      <input formControlName="email" placeholder="Email" type="email">
-      <div *ngIf="submitted() && formCliente.get('email')?.invalid" class="error">
-        Campo incompleto o email inválido
-      </div>
+<div class="register-page">
+  <div class="register-container">
+    <div class="brand-header">
+      <span class="brand-tag">MARKACINE MAÑANATS</span>
+      <h2>Registro de Cliente</h2>
+      <p class="brand-subtitle">Completá tus datos para crear tu cuenta.</p>
     </div>
 
-    <!-- Password -->
-    <div class="form-group">
-      <input formControlName="password" placeholder="Contraseña" type="password">
-      <div *ngIf="submitted() && formCliente.get('password')?.invalid" class="error">
-        Campo incompleto (mínimo 6 caracteres)
+    <form [formGroup]="formCliente" (ngSubmit)="registrarCliente()">
+      <!-- Email -->
+      <div class="form-group">
+        <label for="reg-email">Correo electrónico</label>
+        <input id="reg-email" formControlName="email" placeholder="Email" type="email">
+        <div *ngIf="submitted() && formCliente.get('email')?.invalid" class="error">
+          Campo incompleto o email inválido
+        </div>
       </div>
-    </div>
 
-    <!-- 🌟 Confirmar Password -->
-    <div class="form-group">
-      <input formControlName="confirmPassword" placeholder="Confirmar Contraseña" type="password">
-      <div *ngIf="submitted() && formCliente.get('confirmPassword')?.invalid" class="error">
-        Campo incompleto
+      <!-- Password -->
+      <div class="form-group">
+        <label for="reg-password">Contraseña</label>
+        <input id="reg-password" formControlName="password" placeholder="Contraseña" type="password">
+        <div *ngIf="submitted() && formCliente.get('password')?.invalid" class="error">
+          Campo incompleto (mínimo 6 caracteres)
+        </div>
       </div>
-      <!-- Alerta si las contraseñas no coinciden -->
-      <div *ngIf="submitted() && formCliente.hasError('noCoinciden') && !formCliente.get('confirmPassword')?.hasError('required')" class="error">
-        Las contraseñas no coinciden
+
+      <!-- Confirmar Password -->
+      <div class="form-group">
+        <label for="reg-confirm-password">Confirmar contraseña</label>
+        <input id="reg-confirm-password" formControlName="confirmPassword" placeholder="Confirmar Contraseña" type="password">
+        <div *ngIf="submitted() && formCliente.get('confirmPassword')?.invalid" class="error">
+          Campo incompleto
+        </div>
+        <div *ngIf="submitted() && formCliente.hasError('noCoinciden') && !formCliente.get('confirmPassword')?.hasError('required')" class="error">
+          Las contraseñas no coinciden
+        </div>
       </div>
-    </div>
 
-    <!-- Nombre -->
-    <div class="form-group">
-      <input formControlName="nombre" placeholder="Nombre">
-      <div *ngIf="submitted() && formCliente.get('nombre')?.invalid" class="error">
-        Campo incompleto (mínimo 3 letras)
+      <!-- Nombre -->
+      <div class="form-group">
+        <label for="reg-nombre">Nombre</label>
+        <input id="reg-nombre" formControlName="nombre" placeholder="Nombre">
+        <div *ngIf="submitted() && formCliente.get('nombre')?.invalid" class="error">
+          Campo incompleto (mínimo 3 letras)
+        </div>
       </div>
-    </div>
 
-    <!-- Apellido -->
-    <div class="form-group">
-      <input formControlName="apellido" placeholder="Apellido">
-      <div *ngIf="submitted() && formCliente.get('apellido')?.invalid" class="error">
-        Campo incompleto
+      <!-- Apellido -->
+      <div class="form-group">
+        <label for="reg-apellido">Apellido</label>
+        <input id="reg-apellido" formControlName="apellido" placeholder="Apellido">
+        <div *ngIf="submitted() && formCliente.get('apellido')?.invalid" class="error">
+          Campo incompleto
+        </div>
       </div>
-    </div>
 
-    <!-- Fecha de nacimiento -->
-    <div class="form-group">
-      <label class="form-label text-muted small fw-semibold">Fecha de Nacimiento</label>
-      <app-selector-fecha appNoFechaFutura (fechaSeleccionada)="formCliente.get('fechaNacimiento')?.setValue($event)"></app-selector-fecha>
+      <!-- Fecha de nacimiento -->
+      <div class="form-group">
+        <label class="form-label">Fecha de Nacimiento</label>
+        <app-selector-fecha appNoFechaFutura (fechaSeleccionada)="formCliente.get('fechaNacimiento')?.setValue($event)"></app-selector-fecha>
 
-      <div *ngIf="submitted() && formCliente.get('fechaNacimiento')?.invalid" class="error mt-1">
-        <span *ngIf="formCliente.get('fechaNacimiento')?.hasError('required')">Campo incompleto</span>
-        <span *ngIf="formCliente.get('fechaNacimiento')?.hasError('menorDeEdad')">Debes tener al menos 13 años para registrarte</span>
+        <div *ngIf="submitted() && formCliente.get('fechaNacimiento')?.invalid" class="error mt-1">
+          <span *ngIf="formCliente.get('fechaNacimiento')?.hasError('required')">Campo incompleto</span>
+          <span *ngIf="formCliente.get('fechaNacimiento')?.hasError('menorDeEdad')">Debes tener al menos 13 años para registrarte</span>
+        </div>
       </div>
-    </div>
 
-    <!-- Tipo de sangre -->
-    <div class="form-group">
-      <input formControlName="tipoSangre" placeholder="Tipo de sangre">
-      <div *ngIf="submitted() && formCliente.get('tipoSangre')?.invalid" class="error">
-        Campo incompleto
+      <!-- Tipo de sangre -->
+      <div class="form-group">
+        <label for="reg-sangre">Tipo de sangre</label>
+        <input id="reg-sangre" formControlName="tipoSangre" placeholder="Tipo de sangre">
+        <div *ngIf="submitted() && formCliente.get('tipoSangre')?.invalid" class="error">
+          Campo incompleto
+        </div>
       </div>
-    </div>
 
-    <!-- Color de ojos -->
-    <div class="form-group">
-      <input formControlName="colorOjos" placeholder="Color de ojos">
-      <div *ngIf="submitted() && formCliente.get('colorOjos')?.invalid" class="error">
-        Campo incompleto
+      <!-- Color de ojos -->
+      <div class="form-group">
+        <label for="reg-ojos">Color de ojos</label>
+        <input id="reg-ojos" formControlName="colorOjos" placeholder="Color de ojos">
+        <div *ngIf="submitted() && formCliente.get('colorOjos')?.invalid" class="error">
+          Campo incompleto
+        </div>
       </div>
-    </div>
 
-    <!-- Vacaciones -->
-    <div class="form-group">
-      <input formControlName="vacaciones" type="number" placeholder="Días de vacaciones">
-      <div *ngIf="submitted() && formCliente.get('vacaciones')?.invalid" class="error">
-        Campo incompleto o número inválido
+      <!-- Vacaciones -->
+      <div class="form-group">
+        <label for="reg-vacaciones">Días de vacaciones</label>
+        <input id="reg-vacaciones" formControlName="vacaciones" type="number" placeholder="Días de vacaciones">
+        <div *ngIf="submitted() && formCliente.get('vacaciones')?.invalid" class="error">
+          Campo incompleto o número inválido
+        </div>
       </div>
-    </div>
 
-    <!-- Botones -->
-    <button type="submit">Registrarse</button>
-    <button type="button" class="btn-atras" (click)="volverAlLogin()">Atrás</button>
-    
-  </form>
+      <!-- Botones -->
+      <button type="submit" class="btn-primary">Registrarse</button>
+      <button type="button" class="btn-atras" (click)="volverAlLogin()">Atrás</button>
+    </form>
+  </div>
 </div>
+
+@if (mensajeModal(); as msg) {
+  <div class="register-modal-backdrop" (click)="cerrarModal()">
+    <div class="register-modal-card" (click)="$event.stopPropagation()">
+      <div class="register-modal-header">
+        <h3>{{ tituloModal() }}</h3>
+        <button type="button" class="register-modal-close" (click)="cerrarModal()" aria-label="Cerrar aviso">
+          ✕
+        </button>
+      </div>
+      <p class="register-modal-body">{{ msg }}</p>
+      <div class="register-modal-footer">
+        <button type="button" class="btn-primary btn-modal-ok" (click)="cerrarModal()">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+}
