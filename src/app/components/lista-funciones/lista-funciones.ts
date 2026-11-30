@@ -40,24 +40,6 @@ export class ListaFuncionesComponent implements OnInit {
     return funcion.id;
   }
 
-  async eliminar(funcion: any): Promise<void> {
-    const nombrePeli = funcion.peliculas?.nombre || 'esta película';
-    const confirmar = window.confirm(`¿Estás seguro de eliminar la función de ${nombrePeli}?`);
-
-    if (confirmar) {
-      try {
-        this.procesandoId.set(funcion.id);
-        await this.funcionesService.eliminarFuncion(funcion.id);
-        this.funciones.update(lista => lista.filter(f => f.id !== funcion.id));
-        alert('Función eliminada correctamente.');
-      } catch (error: any) {
-        alert(error.message);
-      } finally {
-        this.procesandoId.set(null);
-      }
-    }
-  }
-
   async cancelarConCredito(funcion: any): Promise<void> {
     const nombrePeli = funcion.peliculas?.nombre || 'esta película';
     const confirmar = window.confirm(
@@ -87,7 +69,6 @@ export class ListaFuncionesComponent implements OnInit {
         usuarioActual,
       );
 
-      // Si querés que la función también salga de la agenda tras cancelarla y acreditar:
       await this.funcionesService.eliminarFuncion(funcion.id);
       this.funciones.update(lista => lista.filter(f => f.id !== funcion.id));
 
