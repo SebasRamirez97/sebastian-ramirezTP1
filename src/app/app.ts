@@ -22,11 +22,18 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private authSubscription: { unsubscribe: () => void } | null = null;
   private cancelacionCanalSub: { unsubscribe: () => void } | null = null;
+  private pollingCancelacionesId: ReturnType<typeof setInterval> | null = null;
   private idsNotificadosNavegador = new Set<string>();
   private usuarioActivoId: string | null = null;
 
   sidebarVisible = signal<boolean>(true);
   avisoCancelacionGlobal = signal<NotificacionCancelacionFuncion | null>(null);
+
+  private onVisibilityChange = (): void => {
+    if (document.visibilityState === 'visible' && this.usuarioActivoId) {
+      void this.cargarCancelacionesPendientes(this.usuarioActivoId);
+    }
+  };
 
   toggleSidebar(): void {
     this.sidebarVisible.update((actual) => !actual);
@@ -45,16 +52,34 @@ export class AppComponent implements OnInit, OnDestroy {
     void this.listaEsperaService.iniciarEscuchaUsuario();
     void this.cargarCancelacionesPendientes(userId);
     this.iniciarEscuchaCancelaciones(userId);
+    this.iniciarPollingCancelaciones(userId);
   }
 
   private desactivarServiciosUsuario(): void {
     this.usuarioActivoId = null;
+    this.detenerPollingCancelaciones();
     this.proximamenteService.detenerMonitoreoGlobal();
     this.listaEsperaService.detenerEscuchaUsuario();
     this.listaEsperaService.setTurnoNotificado(null);
     this.listaEsperaService.cerrarAvisoTurnoNotificado();
     this.detenerEscuchaCancelaciones();
     this.avisoCancelacionGlobal.set(null);
+  }
+
+  private iniciarPollingCancelaciones(userId: string): void {
+    this.detenerPollingCancelaciones();
+    this.pollingCancelacionesId = setInterval(() => {
+      if (this.usuarioActivoId === userId) {
+        void this.cargarCancelacionesPendientes(userId);
+      }
+    }, 10000);
+  }
+
+  private detenerPollingCancelaciones(): void {
+    if (this.pollingCancelacionesId) {
+      clearInterval(this.pollingCancelacionesId);
+      this.pollingCancelacionesId = null;
+    }
   }
 
   private async enriquecerSugerenciasSiFaltan(
@@ -193,7 +218,9 @@ export class AppComponent implements OnInit, OnDestroy {
       const notifCompleta = await this.enriquecerSugerenciasSiFaltan(
         data[0] as NotificacionCancelacionFuncion,
       );
-      this.avisoCancelacionGlobal.set(notifCompleta);
+      if (!this.avisoCancelacionGlobal()) {
+        this.avisoCancelacionGlobal.set(notifCompleta);
+      }
       this.emitirNotificacionSistemaCancelacion(notifCompleta);
     }
   }
@@ -271,6 +298,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+
     const { data } = await supabase.auth.getUser();
     if (data?.user?.id) {
       this.activarServiciosUsuario(data.user.id);
@@ -289,6 +318,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.authSubscription?.unsubscribe();
     this.desactivarServiciosUsuario();
   }
