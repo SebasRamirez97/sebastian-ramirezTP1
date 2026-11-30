@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FuncionesService } from '../../services/funciones';
 import { EntradasService } from '../../services/entradas.services';
 import { supabase } from '../../services/supabaseClient';
@@ -8,7 +9,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-lista-funciones',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './lista-funciones.html',
   styleUrls: ['./lista-funciones.css'],
 })
@@ -20,8 +21,13 @@ export class ListaFuncionesComponent implements OnInit {
   cargando = signal<boolean>(true);
   procesandoId = signal<string | null>(null);
 
+  // Modal de aviso
   tituloModal = signal<string>('Aviso');
   mensajeModal = signal<string | null>(null);
+
+  // Modal de confirmación de cancelación con motivo
+  funcionACancelar = signal<any | null>(null);
+  motivoSuspension = signal<string>('Función suspendida por problemas técnicos en sala');
 
   ngOnInit(): void {
     this.cargarTodasLasFunciones();
@@ -43,22 +49,28 @@ export class ListaFuncionesComponent implements OnInit {
     return funcion.id;
   }
 
-  async cancelarConCredito(funcion: any): Promise<void> {
-    const nombrePeli = funcion.peliculas?.nombre || 'esta película';
-    const confirmar = window.confirm(
-      `¿Suspender la función de ${nombrePeli}? Se acreditará el total (entradas + candy) en créditos a los compradores, se liberarán las butacas y se les notificará.`,
-    );
+  cancelarConCredito(funcion: any): void {
+    if (!funcion?.id || this.procesandoId()) return;
+    this.motivoSuspension.set('Función suspendida por problemas técnicos en sala');
+    this.funcionACancelar.set(funcion);
+  }
 
-    if (!confirmar) return;
+  cerrarModalCancelacion(): void {
+    if (this.procesandoId()) return;
+    this.funcionACancelar.set(null);
+  }
 
-    const motivoIngresado = window.prompt(
-      'Motivo de la suspensión (opcional):',
-      'Función suspendida por problemas técnicos en sala',
-    );
-    const motivo = (motivoIngresado || 'Función suspendida por problemas técnicos en sala').trim();
+  async confirmarCancelacionConCredito(): Promise<void> {
+    const funcion = this.funcionACancelar();
+    if (!funcion?.id || this.procesandoId()) return;
+
+    const motivo =
+      (this.motivoSuspension() || '').trim() ||
+      'Función suspendida por problemas técnicos en sala';
 
     try {
       this.procesandoId.set(funcion.id);
+      this.funcionACancelar.set(null);
 
       const { data: authData } = await supabase.auth.getUser();
       const usuarioActual = {
@@ -81,18 +93,19 @@ export class ListaFuncionesComponent implements OnInit {
       const totalAcreditado = Number(resultado?.total_acreditado ?? 0).toFixed(2);
       const butacasLiberadas = resultado?.butacas_liberadas ?? 0;
 
-      alert(
-        `Función cancelada de forma atómica.\n` +
-          `Usuarios acreditados: ${afectadosCount}\n` +
+      this.abrirModal(
+        `Usuarios acreditados: ${afectadosCount}\n` +
           `Total acreditado: $${totalAcreditado}\n` +
           `Butacas liberadas: ${butacasLiberadas}`,
+        'Función cancelada de forma atómica',
       );
     } catch (error: any) {
-      alert(error?.message || 'Error al cancelar la función.');
+      this.abrirModal(error?.message || 'Error al cancelar la función.', 'Error');
     } finally {
       this.procesandoId.set(null);
     }
   }
+
   abrirModal(mensaje: string, titulo = 'Aviso'): void {
     this.tituloModal.set(titulo);
     this.mensajeModal.set(mensaje);
