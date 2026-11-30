@@ -162,7 +162,8 @@ export class ListaEsperaService implements OnDestroy {
       this.turnoIdActivo = null;
       this.expiraMsActivo = null;
       this.turnoNotificado.set(null);
-      this.tiempoRestanteTexto.set('15:00');
+      this.avisoTurnoNotificado.set(null); // <-- oculta el toast si no hay turno activo
+      this.tiempoRestanteTexto.set('00:00');
       this.detenerTimer();
       return;
     }
@@ -196,6 +197,8 @@ export class ListaEsperaService implements OnDestroy {
         this.detenerTimer();
         this.turnoIdActivo = null;
         this.expiraMsActivo = null;
+        this.turnoNotificado.set(null);
+        this.avisoTurnoNotificado.set(null); // <-- desaparece el toast al terminar el tiempo
 
         if (entrada.id) {
           await supabase
