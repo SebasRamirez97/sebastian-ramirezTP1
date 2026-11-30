@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject,computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +27,11 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
   private resenasService = inject(ResenasService);
 
   rol = toSignal(this.authService.rol$, { initialValue: '' });
+
+  esStaff = computed(() => {
+    const r = (this.rol() || '').toLowerCase();
+    return r === 'admin' || r === 'empleado';
+  });
 
   pelicula = signal<Pelicula | null>(null);
   peliculaEditada = signal<Partial<Pelicula>>({});
