@@ -29,9 +29,11 @@ export class DetallePeliculaComponent implements OnInit, OnDestroy {
   rol = toSignal(this.authService.rol$, { initialValue: '' });
 
   esStaff = computed(() => {
-    const r = (this.rol() || '').toLowerCase();
-    return r === 'admin' || r === 'empleado';
-  });
+  const rolActual = (this.rol() || localStorage.getItem('rol') || '')
+    .toLowerCase()
+    .trim();
+  return rolActual === 'admin' || rolActual === 'empleado';
+});
 
   pelicula = signal<Pelicula | null>(null);
   peliculaEditada = signal<Partial<Pelicula>>({});
