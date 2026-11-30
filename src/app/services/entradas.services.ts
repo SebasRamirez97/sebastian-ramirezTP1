@@ -4,6 +4,19 @@ import { LogsService } from './logs.service';
 import { PeliculasService } from './peliculas';
 import { ListaEsperaService } from './lista-espera.service';
 
+export interface NotificacionCancelacionFuncion {
+  id: string;
+  usuario_id: string;
+  funcion_cancelada_id: string;
+  pelicula_id: string;
+  monto_acreditado: number;
+  ordenes_ids: string[];
+  motivo: string;
+  funciones_sugeridas: any[];
+  leida: boolean;
+  created_at: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -530,5 +543,77 @@ export class EntradasService {
       edad--;
     }
     return edad;
+  }
+
+  /**
+   * Cancela una función completa de forma atómica en PostgreSQL:
+   * acredita el total de las órdenes (entradas + candy, validadas o no) en `clientes.creditos`,
+   * libera las butacas, registra la notificación y devuelve funciones alternativas sugeridas.
+   */
+  async cancelarFuncionCompleta(
+    funcionId: string,
+    motivo: string = 'Función suspendida por problemas técnicos',
+    usuarioActual?: { id?: string | null; email?: string | null },
+  ): Promise<any> {
+    if (!funcionId) {
+      throw new Error('Debe indicar el ID de la función a cancelar.');
+    }
+
+    const { data, error } = await supabase.rpc('cancelar_funcion_y_acreditar', {
+      p_funcion_id: funcionId,
+      p_motivo: motivo,
+    });
+
+    if (error) {
+      throw new Error(`No se pudo cancelar la función de forma atómica: ${error.message}`);
+    }
+
+    await this.logsService.registrarLog({
+      accion: 'CANCELAR_FUNCION',
+      entidad: 'funcion',
+      entidadId: funcionId,
+      detalle: `Canceló función ${funcionId}. Total acreditado: $${data?.total_acreditado ?? 0}, butacas liberadas: ${data?.butacas_liberadas ?? 0}. Motivo: ${motivo}`,
+      usuarioId: usuarioActual?.id,
+      usuarioEmail: usuarioActual?.email,
+    });
+
+    return data;
+  }
+
+  /**
+   * Obtiene las notificaciones de cancelación de función para un cliente
+   */
+  async obtenerNotificacionesCancelacion(
+    usuarioId: string,
+  ): Promise<NotificacionCancelacionFuncion[]> {
+    if (!usuarioId) return [];
+
+    const { data, error } = await supabase
+      .from('notificaciones_cancelacion_funcion')
+      .select('*')
+      .eq('usuario_id', usuarioId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      throw new Error(`Error al cargar notificaciones de cancelación: ${error.message}`);
+    }
+
+    return (data || []) as NotificacionCancelacionFuncion[];
+  }
+
+  /**
+   * Marca una notificación de cancelación como leída
+   */
+  async marcarNotificacionCancelacionLeida(notificacionId: string): Promise<void> {
+    if (!notificacionId) return;
+
+    const { error } = await supabase
+      .from('notificaciones_cancelacion_funcion')
+      .update({ leida: true })
+      .eq('id', notificacionId);
+
+    if (error) {
+      throw new Error(`Error al marcar notificación como leída: ${error.message}`);
+    }
   }
 }

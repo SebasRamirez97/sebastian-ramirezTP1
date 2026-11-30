@@ -50,15 +50,34 @@
               <td class="acciones">
                 <!-- Botón de Editar -->
                 <button
+                  type="button"
                   class="btn-icon btn-edit"
                   [routerLink]="['/editar-funcion', funcion.id]"
+                  [disabled]="procesandoId() === funcion.id"
                   title="Editar"
                 >
                   ✏️
                 </button>
 
+                <!-- Botón de Cancelar función con acreditación atómica en créditos -->
+                <button
+                  type="button"
+                  class="btn-icon btn-cancel-credito"
+                  (click)="cancelarConCredito(funcion)"
+                  [disabled]="procesandoId() === funcion.id"
+                  title="Cancelar función y acreditar en créditos"
+                >
+                  🚫💳
+                </button>
+
                 <!-- Botón de Eliminar -->
-                <button class="btn-icon btn-delete" (click)="eliminar(funcion)" title="Eliminar">
+                <button
+                  type="button"
+                  class="btn-icon btn-delete"
+                  (click)="eliminar(funcion)"
+                  [disabled]="procesandoId() === funcion.id"
+                  title="Eliminar"
+                >
                   🗑️
                 </button>
               </td>

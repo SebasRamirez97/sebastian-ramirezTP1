@@ -30,3 +30,39 @@
     </div>
   </div>
 }
+
+@if (avisoCancelacionGlobal(); as cancelacion) {
+  <div class="toast-cancelacion-global">
+    <div class="toast-contenido">
+      <strong>⚠️ Función suspendida — Crédito acreditado</strong>
+      <p>{{ cancelacion.motivo }}</p>
+      <p>
+        Se acreditaron
+        <strong>{{ cancelacion.monto_acreditado | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong>
+        en tus créditos.
+      </p>
+
+      @if (cancelacion.funciones_sugeridas && cancelacion.funciones_sugeridas.length > 0) {
+        <div class="sugerencias-global">
+          @for (fn of $any(cancelacion.funciones_sugeridas); track fn.funcion_id) {
+            <button
+              type="button"
+              class="btn-reubicar-global"
+              (click)="reubicarDesdeAvisoGlobal(cancelacion, fn)"
+            >
+              Reubicarme {{ fn.fecha_inicio | date:'EEE dd/MM · HH:mm' }} ({{ fn.formato }})
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="btn-cerrar"
+      (click)="cerrarAvisoCancelacion(true)"
+    >
+      ✕
+    </button>
+  </div>
+}

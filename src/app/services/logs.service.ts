@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { supabase } from './supabaseClient';
 
-export type AccionLog = 'CREAR_FUNCION' | 'MODIFICAR_PRECIO' | 'VALIDAR_QR'|'CANCELAR_ORDEN';
+export type AccionLog = 'CREAR_FUNCION' | 'MODIFICAR_PRECIO' | 'VALIDAR_QR'|'CANCELAR_ORDEN'|'CANCELAR_FUNCION';
 
 export interface RegistrarLogParams {
   accion: AccionLog;
