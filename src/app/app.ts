@@ -23,6 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private authSubscription: { unsubscribe: () => void } | null = null;
   private cancelacionCanalSub: { unsubscribe: () => void } | null = null;
   private idsNotificadosNavegador = new Set<string>();
+  private usuarioActivoId: string | null = null;
 
   sidebarVisible = signal<boolean>(true);
   avisoCancelacionGlobal = signal<NotificacionCancelacionFuncion | null>(null);
@@ -32,6 +33,13 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private activarServiciosUsuario(userId: string): void {
+    if (this.usuarioActivoId === userId && this.cancelacionCanalSub) {
+      void this.cargarCancelacionesPendientes(userId);
+      void this.listaEsperaService.sincronizarTurnoNotificado();
+      return;
+    }
+
+    this.usuarioActivoId = userId;
     this.proximamenteService.iniciarMonitoreoGlobal(userId);
     void this.listaEsperaService.sincronizarTurnoNotificado();
     void this.listaEsperaService.iniciarEscuchaUsuario();
@@ -40,6 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private desactivarServiciosUsuario(): void {
+    this.usuarioActivoId = null;
     this.proximamenteService.detenerMonitoreoGlobal();
     this.listaEsperaService.detenerEscuchaUsuario();
     this.listaEsperaService.setTurnoNotificado(null);
@@ -76,18 +85,20 @@ export class AppComponent implements OnInit, OnDestroy {
       return { ...notif, funciones_sugeridas: [] };
     }
 
-    const sugerencias: FuncionSugeridaReubicacion[] = [];
-    for (const fn of funcionesAlt) {
-      const { count } = await supabase
-        .from('entradas')
-        .select('id', { count: 'exact', head: true })
-        .eq('funcion_id', fn.id)
-        .neq('estado', 'disponible');
+    const resultados = await Promise.all(
+      funcionesAlt.map(async (fn) => {
+        const { count } = await supabase
+          .from('entradas')
+          .select('id', { count: 'exact', head: true })
+          .eq('funcion_id', fn.id)
+          .neq('estado', 'disponible');
 
-      const ocupados = count ?? 0;
-      const libres = Math.max(0, 518 - ocupados);
-      if (libres > 0) {
-        sugerencias.push({
+        const ocupados = count ?? 0;
+        const libres = Math.max(0, 518 - ocupados);
+
+        if (libres <= 0) return null;
+
+        return {
           funcion_id: fn.id,
           pelicula_id: fn.pelicula_id,
           sala_id: fn.sala_id,
@@ -98,9 +109,13 @@ export class AppComponent implements OnInit, OnDestroy {
           precio_pesos: Number(fn.precio_pesos ?? 0),
           precio_puntos: Number(fn.precio_puntos ?? 0),
           asientos_libres: libres,
-        });
-      }
-    }
+        } as FuncionSugeridaReubicacion;
+      }),
+    );
+
+    const sugerencias = resultados.filter(
+      (item): item is FuncionSugeridaReubicacion => item !== null,
+    );
 
     return {
       ...notif,
@@ -169,7 +184,12 @@ export class AppComponent implements OnInit, OnDestroy {
       .order('created_at', { ascending: false })
       .limit(1);
 
-    if (!error && data && data.length > 0) {
+    if (error) {
+      console.error('Error al cargar cancelaciones pendientes:', error.message);
+      return;
+    }
+
+    if (data && data.length > 0) {
       const notifCompleta = await this.enriquecerSugerenciasSiFaltan(
         data[0] as NotificacionCancelacionFuncion,
       );
@@ -189,14 +209,19 @@ export class AppComponent implements OnInit, OnDestroy {
           event: 'INSERT',
           schema: 'public',
           table: 'notificaciones_cancelacion_funcion',
-          filter: `usuario_id=eq.${userId}`,
         },
         async (payload) => {
           const nuevaNotif = payload.new as NotificacionCancelacionFuncion | undefined;
-          if (nuevaNotif && !nuevaNotif.leida) {
-            const notifCompleta = await this.enriquecerSugerenciasSiFaltan(nuevaNotif);
+          if (!nuevaNotif || nuevaNotif.usuario_id !== userId || nuevaNotif.leida) {
+            return;
+          }
+
+          this.avisoCancelacionGlobal.set(nuevaNotif);
+          this.emitirNotificacionSistemaCancelacion(nuevaNotif);
+
+          const notifCompleta = await this.enriquecerSugerenciasSiFaltan(nuevaNotif);
+          if (this.avisoCancelacionGlobal()?.id === nuevaNotif.id) {
             this.avisoCancelacionGlobal.set(notifCompleta);
-            this.emitirNotificacionSistemaCancelacion(notifCompleta);
           }
         },
       )
@@ -268,7 +293,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.desactivarServiciosUsuario();
   }
 
-  // 🔹 Método que llama el botón "Ir a comprar" del cartel flotante en app.html
   irACompraListaEspera(funcionId: string): void {
     this.listaEsperaService.cerrarAvisoTurnoNotificado();
     this.router.navigate(['/seleccionar-asientos', funcionId]);
