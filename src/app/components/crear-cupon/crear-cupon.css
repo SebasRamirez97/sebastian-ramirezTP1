@@ -10,13 +10,14 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
 }
 
 .cupon-header {
   background-color: #1f1f25;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   border-left: 4px solid #dc1e1c;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
   padding: 16px 22px;
 }
 
