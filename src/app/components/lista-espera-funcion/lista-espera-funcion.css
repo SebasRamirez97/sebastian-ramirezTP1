@@ -47,11 +47,20 @@
 
 /* Turno notificado */
 .aviso-turno {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  border-left: 4px solid #10b981;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10000;
+  width: 100%;
+  max-width: 370px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
+  background-color: #16161a;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid #10b981;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
 }
 
 .badge-turno {
