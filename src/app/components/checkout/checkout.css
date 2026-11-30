@@ -1,10 +1,10 @@
 :host {
   display: block;
   width: 100%;
-  min-height: 100%;
   box-sizing: border-box;
   background: transparent;
   color: #ffffff;
+  overflow: visible;
 }
 
 /* 🎬 Contenedor Principal del Checkout */
@@ -20,6 +20,7 @@
   box-sizing: border-box;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #ffffff;
+  overflow: visible;
 }
 
 .checkout-header {
@@ -493,7 +494,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: rgba(0, 0, 0, 0.82);
   backdrop-filter: blur(4px);
   z-index: 10050;
   display: flex;
