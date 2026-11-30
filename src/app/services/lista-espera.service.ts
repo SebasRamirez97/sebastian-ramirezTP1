@@ -47,8 +47,9 @@ export interface ResumenEsperaFuncionAdmin {
 export class ListaEsperaService implements OnDestroy {
   private router = inject(Router);
 
-  // 🔹 Duración del turno en segundos (ej. 30 o 60 para pruebas, 15 * 60 = 900 en producción)
-  duracionTurnoSegundos = signal<number>(60);
+  // 🔹 Duración de prueba en segundos (ej. 60 o 30).
+  // Poné `null` para usar directamente `expira_en` de Supabase (15 min reales).
+  duracionTurnoSegundos = signal<number | null>(60);
 
   // 🔹 Turno actualmente notificado para el usuario logueado
   turnoNotificado = signal<EntradaListaEspera | null>(null);
@@ -78,11 +79,20 @@ export class ListaEsperaService implements OnDestroy {
     this.detenerPollingTurno();
   }
 
-  private formatearSegundosIniciales(): string {
-    const total = Math.max(0, this.duracionTurnoSegundos());
+  private obtenerTextoInicial(): string {
+    const segPrueba = this.duracionTurnoSegundos();
+    const total = segPrueba !== null ? Math.max(0, segPrueba) : 15 * 60;
     const min = String(Math.floor(total / 60)).padStart(2, '0');
     const seg = String(total % 60).padStart(2, '0');
     return `${min}:${seg}`;
+  }
+
+  private calcularExpiraMs(entrada: EntradaListaEspera): number {
+    const segPrueba = this.duracionTurnoSegundos();
+    if (segPrueba !== null && segPrueba > 0 && entrada.notificado_en) {
+      return new Date(entrada.notificado_en).getTime() + segPrueba * 1000;
+    }
+    return entrada.expira_en ? new Date(entrada.expira_en).getTime() : Date.now();
   }
 
   iniciarPollingTurno(): void {
@@ -129,7 +139,7 @@ export class ListaEsperaService implements OnDestroy {
   setTurnoNotificado(entrada: EntradaListaEspera | null): void {
     if (!entrada || entrada.estado !== 'notificado' || !entrada.expira_en) {
       this.turnoNotificado.set(null);
-      this.tiempoRestanteTexto.set(this.formatearSegundosIniciales());
+      this.tiempoRestanteTexto.set(this.obtenerTextoInicial());
       this.detenerTimer();
       return;
     }
@@ -141,15 +151,7 @@ export class ListaEsperaService implements OnDestroy {
 
   private arrancarTimer(entrada: EntradaListaEspera): void {
     this.detenerTimer();
-
-    const baseMs = entrada.notificado_en
-      ? new Date(entrada.notificado_en).getTime()
-      : Date.now();
-
-    let expiraMs = baseMs + this.duracionTurnoSegundos() * 1000;
-    if (expiraMs <= Date.now()) {
-      expiraMs = Date.now() + this.duracionTurnoSegundos() * 1000;
-    }
+    const expiraMs = this.calcularExpiraMs(entrada);
 
     const tick = async () => {
       const diffMs = expiraMs - Date.now();
