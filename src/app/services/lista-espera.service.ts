@@ -47,13 +47,9 @@ export interface ResumenEsperaFuncionAdmin {
 export class ListaEsperaService implements OnDestroy {
   private router = inject(Router);
 
-  // 🔹 Segundos de prueba para sincronizar con `expira_en` en la base.
-  // Poné `null` para usar los 15 minutos que define por defecto la función SQL en Supabase.
-  duracionTurnoSegundos = signal<number | null>(60);
-
   // 🔹 Turno actualmente notificado para el usuario logueado
   turnoNotificado = signal<EntradaListaEspera | null>(null);
-  tiempoRestanteTexto = signal<string>('01:00');
+  tiempoRestanteTexto = signal<string>('15:00');
   tieneTurnoNotificado = computed<boolean>(() => {
     const turno = this.turnoNotificado();
     return !!turno && turno.estado === 'notificado' && !!turno.expira_en;
@@ -82,35 +78,18 @@ export class ListaEsperaService implements OnDestroy {
     this.detenerPollingTurno();
   }
 
-  private obtenerTextoInicial(): string {
-    const segPrueba = this.duracionTurnoSegundos();
-    const total = segPrueba !== null && segPrueba > 0 ? segPrueba : 15 * 60;
-    const min = String(Math.floor(total / 60)).padStart(2, '0');
-    const seg = String(total % 60).padStart(2, '0');
+  private formatearRestanteDesdeMs(expiraMs: number): string {
+    const diffMs = Math.max(0, expiraMs - Date.now());
+    const totalSeg = Math.floor(diffMs / 1000);
+    const min = String(Math.floor(totalSeg / 60)).padStart(2, '0');
+    const seg = String(totalSeg % 60).padStart(2, '0');
     return `${min}:${seg}`;
   }
 
   /**
-   * Si hay un tiempo de prueba configurado en Angular, ajusta `expira_en` del turno
-   * recién notificado en la base para que base y cliente compartan la misma hora de expiración.
+   * Expira en la base los turnos cuyo `expira_en` ya venció y pasa al siguiente
+   * en la fila de esas funciones (permite avanzar aunque el anterior haya cerrado sesión).
    */
-  private async aplicarDuracionPruebaEnBase(entradaId: string | null): Promise<void> {
-    const segPrueba = this.duracionTurnoSegundos();
-    if (!entradaId || segPrueba === null || segPrueba <= 0) return;
-
-    const ahoraMs = Date.now();
-    const nuevaExpiraIso = new Date(ahoraMs + segPrueba * 1000).toISOString();
-
-    await supabase
-      .from('lista_espera_funciones')
-      .update({
-        notificado_en: new Date(ahoraMs).toISOString(),
-        expira_en: nuevaExpiraIso,
-      })
-      .eq('id', entradaId)
-      .eq('estado', 'notificado');
-  }
-
   async procesarTurnosVencidosEnBase(): Promise<void> {
     const ahoraIso = new Date().toISOString();
 
@@ -183,7 +162,7 @@ export class ListaEsperaService implements OnDestroy {
       this.turnoIdActivo = null;
       this.expiraMsActivo = null;
       this.turnoNotificado.set(null);
-      this.tiempoRestanteTexto.set(this.obtenerTextoInicial());
+      this.tiempoRestanteTexto.set('15:00');
       this.detenerTimer();
       return;
     }
@@ -193,7 +172,6 @@ export class ListaEsperaService implements OnDestroy {
     this.turnoNotificado.set(entrada);
     this.dispararAvisoNuevoTurno(entrada);
 
-    // Si ya contamos este mismo turno y `expira_en` no cambió, mantenemos el interval sin reiniciarlo
     if (
       this.turnoIdActivo === entrada.id &&
       this.expiraMsActivo === expiraMsDesdeBase &&
@@ -204,6 +182,7 @@ export class ListaEsperaService implements OnDestroy {
 
     this.turnoIdActivo = entrada.id;
     this.expiraMsActivo = expiraMsDesdeBase;
+    this.tiempoRestanteTexto.set(this.formatearRestanteDesdeMs(expiraMsDesdeBase));
     this.arrancarTimer(entrada, expiraMsDesdeBase);
   }
 
@@ -232,10 +211,7 @@ export class ListaEsperaService implements OnDestroy {
         return;
       }
 
-      const totalSeg = Math.floor(diffMs / 1000);
-      const min = String(Math.floor(totalSeg / 60)).padStart(2, '0');
-      const seg = String(totalSeg % 60).padStart(2, '0');
-      this.tiempoRestanteTexto.set(`${min}:${seg}`);
+      this.tiempoRestanteTexto.set(this.formatearRestanteDesdeMs(expiraMs));
     };
 
     void tick();
@@ -397,12 +373,7 @@ export class ListaEsperaService implements OnDestroy {
       throw new Error(`Error al notificar siguiente en lista de espera: ${error.message}`);
     }
 
-    const siguienteId = (data as string) || null;
-    if (siguienteId) {
-      await this.aplicarDuracionPruebaEnBase(siguienteId);
-    }
-
-    return siguienteId;
+    return (data as string) || null;
   }
 
   async contarActivosEnFunciones(funcionIds: string[]): Promise<Record<string, number>> {
