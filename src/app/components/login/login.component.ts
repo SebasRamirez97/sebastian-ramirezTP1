@@ -41,22 +41,28 @@ export class LoginComponent {
         if (rol === 'admin' || rol === 'empleado' || rol === 'cliente') {
           this.router.navigate(['/home']);
         } else {
-          alert('Rol no reconocido');
+          this.abrirModal('El rol asignado a tu cuenta no es válido.', 'Rol no reconocido');
         }
         return;
       }
 
-      alert('Credenciales inválidas');
+      this.abrirModal('Revisá tu correo y contraseña e intentá nuevamente.', 'Credenciales inválidas');
     } catch (err: any) {
-      console.error('Error en login:', err.message);
-      alert('Error al iniciar sesión');
+      console.error('Error en login:', err?.message ?? err);
+      this.abrirModal(
+        err?.message || 'Ocurrió un error al intentar iniciar sesión.',
+        'Error de autenticación'
+      );
     }
   }
 
   loginAnonimo(): void {
     const cliente = this.authService.loginAnonimo(this.nombreAnonimo());
     if (!cliente) {
-      alert('Debes ingresar un nombre para continuar como invitado.');
+      this.abrirModal(
+        'Debés ingresar un nombre para continuar como invitado.',
+        'Nombre requerido'
+      );
       return;
     }
     localStorage.setItem('rol', cliente.rol);
@@ -68,11 +74,11 @@ export class LoginComponent {
   }
 
   abrirModal(mensaje: string, titulo = 'Aviso'): void {
-  this.tituloModal.set(titulo);
-  this.mensajeModal.set(mensaje);
-}
+    this.tituloModal.set(titulo);
+    this.mensajeModal.set(mensaje);
+  }
 
-cerrarModal(): void {
-  this.mensajeModal.set(null);
-}
+  cerrarModal(): void {
+    this.mensajeModal.set(null);
+  }
 }
