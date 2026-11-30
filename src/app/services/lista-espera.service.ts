@@ -47,12 +47,12 @@ export interface ResumenEsperaFuncionAdmin {
 export class ListaEsperaService implements OnDestroy {
   private router = inject(Router);
 
-  // 🔹 Duración del turno en segundos (ej. 30 para pruebas rápidas, 15 * 60 = 900 en producción)
+  // 🔹 Duración del turno en segundos (ej. 30 o 60 para pruebas, 15 * 60 = 900 en producción)
   duracionTurnoSegundos = signal<number>(60);
 
   // 🔹 Turno actualmente notificado para el usuario logueado
   turnoNotificado = signal<EntradaListaEspera | null>(null);
-  tiempoRestanteTexto = signal<string>('00:30');
+  tiempoRestanteTexto = signal<string>('01:00');
   tieneTurnoNotificado = computed<boolean>(() => {
     const turno = this.turnoNotificado();
     return !!turno && turno.estado === 'notificado' && !!turno.expira_en;
@@ -63,16 +63,40 @@ export class ListaEsperaService implements OnDestroy {
   private ultimoIdNotificadoAvisado: string | null = null;
 
   private timerId?: ReturnType<typeof setInterval>;
+  private pollId?: ReturnType<typeof setInterval>;
   private usuarioCanalSub?: { unsubscribe: () => void };
 
   constructor() {
     void this.sincronizarTurnoNotificado();
     void this.iniciarEscuchaUsuario();
+    this.iniciarPollingTurno();
   }
 
   ngOnDestroy(): void {
     this.detenerTimer();
     this.detenerEscuchaUsuario();
+    this.detenerPollingTurno();
+  }
+
+  private formatearSegundosIniciales(): string {
+    const total = Math.max(0, this.duracionTurnoSegundos());
+    const min = String(Math.floor(total / 60)).padStart(2, '0');
+    const seg = String(total % 60).padStart(2, '0');
+    return `${min}:${seg}`;
+  }
+
+  iniciarPollingTurno(): void {
+    this.detenerPollingTurno();
+    this.pollId = setInterval(() => {
+      void this.sincronizarTurnoNotificado();
+    }, 5000);
+  }
+
+  detenerPollingTurno(): void {
+    if (this.pollId) {
+      clearInterval(this.pollId);
+      this.pollId = undefined;
+    }
   }
 
   async sincronizarTurnoNotificado(): Promise<EntradaListaEspera | null> {
@@ -105,9 +129,7 @@ export class ListaEsperaService implements OnDestroy {
   setTurnoNotificado(entrada: EntradaListaEspera | null): void {
     if (!entrada || entrada.estado !== 'notificado' || !entrada.expira_en) {
       this.turnoNotificado.set(null);
-      const minInicial = String(Math.floor(this.duracionTurnoSegundos() / 60)).padStart(2, '0');
-      const segInicial = String(this.duracionTurnoSegundos() % 60).padStart(2, '0');
-      this.tiempoRestanteTexto.set(`${minInicial}:${segInicial}`);
+      this.tiempoRestanteTexto.set(this.formatearSegundosIniciales());
       this.detenerTimer();
       return;
     }
@@ -135,7 +157,6 @@ export class ListaEsperaService implements OnDestroy {
         this.tiempoRestanteTexto.set('00:00');
         this.detenerTimer();
 
-        // Marcar turno vencido como 'expirado'
         if (entrada.id) {
           await supabase
             .from('lista_espera_funciones')
@@ -144,11 +165,8 @@ export class ListaEsperaService implements OnDestroy {
             .eq('estado', 'notificado');
         }
 
-        // Caso 3: se venció el tiempo sin compra -> pasa al siguiente en la fila
         await this.notificarSiguienteEnFila(entrada.funcion_id);
         await this.sincronizarTurnoNotificado();
-
-        // Si estaba en selección de asientos, candybar o checkout, volver a /home
         this.redirigirSiEstaEnFlujoCompra();
         return;
       }
@@ -282,7 +300,6 @@ export class ListaEsperaService implements OnDestroy {
       this.setTurnoNotificado(null);
     }
 
-    // Si estaba notificado y canceló, pasamos al siguiente en la fila si hay cupo
     if (filaActual?.funcion_id && filaActual.estado === 'notificado') {
       await this.notificarSiguienteEnFila(filaActual.funcion_id);
     }
@@ -355,7 +372,6 @@ export class ListaEsperaService implements OnDestroy {
     if (!rpcError && Array.isArray(rpcData)) {
       filas = rpcData as ItemListaEsperaPerfil[];
     } else {
-      // Fallback directo si aún no se creó la función RPC en la base
       const { data: misFilas, error } = await supabase
         .from('lista_espera_funciones')
         .select('*')
@@ -410,7 +426,6 @@ export class ListaEsperaService implements OnDestroy {
     if (!rpcError && Array.isArray(rpcData)) {
       resumen = rpcData as ResumenEsperaFuncionAdmin[];
     } else {
-      // Fallback directo si aún no se creó la función RPC en la base
       const { data: filas, error } = await supabase
         .from('lista_espera_funciones')
         .select('funcion_id, estado')
@@ -528,7 +543,7 @@ export class ListaEsperaService implements OnDestroy {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       if (Notification.permission === 'granted') {
         const notif = new Notification('¡Se liberaron butacas en tu función!', {
-          body: 'Tenés 15 minutos para completar tu compra antes de que el turno pase al siguiente en la fila.',
+          body: 'Tenés tiempo limitado para completar tu compra antes de que el turno pase al siguiente en la fila.',
           tag: `lista-espera-${entrada.id}`,
         });
 
@@ -566,7 +581,11 @@ export class ListaEsperaService implements OnDestroy {
           }
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('Canal Realtime lista de espera estado:', status);
+        }
+      });
 
     this.usuarioCanalSub = {
       unsubscribe: () => {
